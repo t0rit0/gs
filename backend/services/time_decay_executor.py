@@ -1,15 +1,17 @@
 """
 Time Decay Executor
 
-Applies time-based confidence decay to EntityGraph nodes.
+.. deprecated::
+    TimeDecayExecutor has been replaced by TimeDecayUpdateHandler
+    (backend.services.update_agents.time_decay_handler), which uses LLM-based
+    code generation for time decay instead of hardcoded formulas.
 
-Supports multiple decay strategies:
-- Exponential decay (for vital signs, lab metrics)
-- Step decay (for symptoms)
-
-Decay is applied based on node type and time since last update.
+    This module is kept for backward compatibility only.
+    New code should use UpdateAgent facade (backend.services.update_agent)
+    which delegates to TimeDecayUpdateHandler.
 """
 
+import warnings
 from datetime import datetime, timedelta
 from typing import Dict, Any, Optional
 import logging
@@ -17,6 +19,13 @@ import logging
 from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+warnings.warn(
+    "TimeDecayExecutor is deprecated. Use TimeDecayUpdateHandler instead "
+    "(via backend.services.update_agent.UpdateAgent facade).",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class TimeDecayExecutor:
