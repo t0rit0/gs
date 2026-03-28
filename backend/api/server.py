@@ -57,24 +57,32 @@ app = FastAPI(
 async def startup_event():
     """
     Initialize database on application startup
-    
+
     This ensures all tables are created before handling any requests.
     Prevents 'no such table' errors on first run.
     """
     from backend.database.base import get_database_info, init_database
-    
+
     logger.info("=" * 60)
     logger.info("Starting Medical Assistant Backend API")
     logger.info("=" * 60)
-    
+
     logger.info("Initializing database on startup...")
     init_database()
-    
+
     db_info = get_database_info()
     logger.info(f"Database: {db_info['url']}")
     logger.info(f"Tables: {', '.join(db_info['tables'])}")
-    logger.info("✅ Database initialized successfully")
+    logger.info("Database initialized successfully")
     logger.info("=" * 60)
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Close checkpointer connection on application shutdown."""
+    from backend.services.checkpointer_factory import close_checkpointer
+    await close_checkpointer()
+    logger.info("Shutdown complete")
 
 # CORS middleware
 app.add_middleware(
@@ -451,12 +459,12 @@ async def delete_conversation(
 _main_agent_instance = None
 
 
-def get_main_agent():
-    """Get or create MainAgent singleton instance"""
+async def get_main_agent():
+    """Get or create MainAgent singleton instance (async for SQLite checkpointer)"""
     global _main_agent_instance
     if _main_agent_instance is None:
         from backend.agents.main_agent import MainAgent
-        _main_agent_instance = MainAgent()
+        _main_agent_instance = await MainAgent.create()
         logger.info("MainAgent singleton initialized")
     return _main_agent_instance
 
@@ -535,7 +543,7 @@ async def create_agent_conversation(
             raise HTTPException(status_code=404, detail=f"Patient {request.patient_id} not found")
 
         # Get MainAgent instance
-        agent = get_main_agent()
+        agent = await get_main_agent()
 
         # Generate unique conversation ID
         import uuid
@@ -617,7 +625,7 @@ async def agent_chat(
             raise HTTPException(status_code=404, detail=f"Conversation {conversation_id} not found")
 
         # Get MainAgent instance
-        agent = get_main_agent()
+        agent = await get_main_agent()
 
         # Process message via MainAgent
         ai_message, accomplish, report = await agent.aprocess_message(
@@ -683,7 +691,7 @@ async def end_agent_conversation(
             raise HTTPException(status_code=404, detail=f"Conversation {conversation_id} not found")
 
         # Get MainAgent instance
-        agent = get_main_agent()
+        agent = await get_main_agent()
 
         # End conversation and get final state
         message, has_pending, pending_ops, report = await agent.end_conversation(
@@ -728,7 +736,7 @@ async def get_pending_operations(
             raise HTTPException(status_code=404, detail=f"Conversation {conversation_id} not found")
 
         # Get MainAgent instance
-        agent = get_main_agent()
+        agent = await get_main_agent()
 
         # Get pending operations
         pending_ops = agent.get_pending_operations(conversation_id)
@@ -778,7 +786,7 @@ async def approve_pending_operations(
             )
 
         # Get MainAgent instance
-        agent = get_main_agent()
+        agent = await get_main_agent()
 
         # Approve and execute pending operations
         result = agent.approve_and_execute_pending_operations(conversation_id)

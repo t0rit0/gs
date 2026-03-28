@@ -98,6 +98,62 @@ Return ONLY the intent name."""
         logger.info(f"LangGraph compiled successfully in {build_time:.2f}s")
         logger.info("=" * 60)
 
+    @classmethod
+    async def create(cls, config_path: Optional[str] = None):
+        """
+        Async factory that creates a MainAgent with an async checkpointer.
+
+        Use this for production deployments where SQLite or PostgreSQL
+        checkpointing is needed. The async checkpointer properly manages
+        the database connection lifecycle.
+
+        Args:
+            config_path: Optional path to config file
+
+        Returns:
+            Fully initialized MainAgent instance
+        """
+        from backend.services.checkpointer_factory import get_async_checkpointer
+
+        instance = cls.__new__(cls)
+
+        # Run sync initialization (config, LLM, system prompt)
+        instance.config = get_config(config_path)
+        logger.info("=" * 60)
+        logger.info("Initializing MainAgent (async)")
+        logger.info("=" * 60)
+
+        model_name = instance.config.get("main_agent.model", instance.config.get_model())
+        temperature = instance.config.get("main_agent.temperature", 0.7)
+        logger.info(f"Initializing LLM: model={model_name}, temperature={temperature}")
+
+        instance.llm = ChatOpenAI(
+            model=model_name,
+            api_key=instance.config.get_api_key(),
+            base_url=instance.config.get_base_url(),
+            temperature=temperature
+        )
+
+        # Get async checkpointer (SQLite, Postgres, or Memory)
+        instance.checkpointer = await get_async_checkpointer(instance.config)
+        logger.info("Async checkpointer initialized")
+
+        # Reference EntityGraphManager singleton
+        from backend.services.entity_graph_manager import entity_graph_manager
+        instance.entity_graph_manager = entity_graph_manager
+
+        # Load system prompt
+        instance.system_prompt = instance._load_system_prompt()
+
+        # Build the LangGraph
+        start_time = time.time()
+        instance.graph = instance._build_graph()
+        build_time = time.time() - start_time
+        logger.info(f"LangGraph compiled successfully in {build_time:.2f}s")
+        logger.info("=" * 60)
+
+        return instance
+
     def _load_system_prompt(self) -> str:
         """Load system prompt from file"""
         try:
@@ -457,30 +513,28 @@ Your question:"""
 
         # Get existing state from checkpointer to preserve conversation_id and patient_id
         logger.debug(f"Fetching existing state from checkpointer")
-        existing_state = await self.checkpointer.aget(config)
-        
+        checkpoint = await self.checkpointer.aget(config)
+
         # Build state with existing values preserved
         invoke_state = {
             "messages": [HumanMessage(content=user_message)],
             "human_message": user_message,
         }
-        
-        # Preserve existing state values if available
-        if existing_state:
-            if "conversation_id" in existing_state:
-                invoke_state["conversation_id"] = existing_state["conversation_id"]
-            if "patient_id" in existing_state:
-                invoke_state["patient_id"] = existing_state["patient_id"]
-            if "accomplish" in existing_state:
-                invoke_state["accomplish"] = existing_state["accomplish"]
-            if "report" in existing_state:
-                invoke_state["report"] = existing_state["report"]
-            if "last_hint" in existing_state:
-                invoke_state["last_hint"] = existing_state["last_hint"]
-            if "hint_message" in existing_state:
-                invoke_state["hint_message"] = existing_state["hint_message"]
-            if "query_message" in existing_state:
-                invoke_state["query_message"] = existing_state["query_message"]
+
+        # Preserve existing state values from checkpoint.
+        # Note: aget() returns the full checkpoint dict; actual channel values
+        # are nested under "channel_values". We re-pass them explicitly so
+        # that non-reducer channels (conversation_id, patient_id, etc.) are
+        # guaranteed to survive across invocations even if the graph nodes
+        # don't re-emit them.
+        if checkpoint:
+            values = checkpoint.get("channel_values", checkpoint)
+            for key in (
+                "conversation_id", "patient_id", "accomplish", "report",
+                "last_hint", "hint_message", "query_message",
+            ):
+                if key in values:
+                    invoke_state[key] = values[key]
         
         logger.debug(f"Invoking LangGraph with user message")
         result = await self.graph.ainvoke(invoke_state, config)
