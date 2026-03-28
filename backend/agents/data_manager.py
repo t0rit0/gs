@@ -17,26 +17,18 @@ Usage:
     approved_result = agent.execute_pending(result["operation_id"])
 """
 
-import os
-import re
 import logging
-from typing import Dict, Any, Optional, List
-from sqlalchemy.orm import Session
+from typing import Any
 
-from smolagents import ToolCallingAgent, OpenAIModel, tool
+from smolagents import OpenAIModel, ToolCallingAgent, tool
 
-from backend.database.base import SessionLocal
-from backend.database.models import Patient, Conversation, Message
-from backend.database.crud import patient_crud, conversation_crud, message_crud
-from backend.database.schemas import (
-    PatientCreate, PatientUpdate,
-    ConversationCreate, ConversationUpdate,
-    MessageCreate
-)
-from backend.services.sandbox_session import SandboxSession
-from backend.config.config_manager import get_config
-from backend.prompts import load_prompt
 from backend.agents.orm_helpers import get_custom_instructions
+from backend.config.config_manager import get_config
+from backend.database.base import SessionLocal
+from backend.database.crud import patient_crud
+from backend.database.models import Conversation, Message, Patient
+from backend.database.schemas import PatientCreate, PatientUpdate
+from backend.services.sandbox_session import SandboxSession
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +37,10 @@ logger = logging.getLogger(__name__)
 # Security: Blocked tables
 # ============================================
 
-BLOCKED_TABLES = ["conversations", "messages"]
+BLOCKED_TABLES = ["conversations"]
 
 
-def is_request_blocked(user_request: str) -> Optional[str]:
+def is_request_blocked(user_request: str) -> str | None:
     """
     Check if request attempts to access blocked tables
 
@@ -64,7 +56,6 @@ def is_request_blocked(user_request: str) -> Optional[str]:
     # Also check for variations like "conversation" vs "conversations"
     blocked_patterns = {
         "conversations": ["conversation", "conversations"],
-        "messages": ["message", "messages"]
     }
 
     operation_keywords = [
@@ -129,6 +120,7 @@ def query_database(code: str, conversation_id: str = "auto") -> str:
         Execution result with pending operations info (if any writes attempted)
     """
     import uuid
+
     from backend.services.session_sandbox_manager import sandbox_session_manager
 
     # Security check for blocked tables
@@ -148,9 +140,9 @@ def query_database(code: str, conversation_id: str = "auto") -> str:
     for pattern in forbidden_patterns:
         if pattern in code:
             return (
-                f"ERROR: Security violation - Direct session usage is not allowed. "
-                f"Use the 'sandbox' object (managed by SandboxSessionManager) for all database operations. "
-                f"All write operations will be recorded and require user approval."
+                "ERROR: Security violation - Direct session usage is not allowed. "
+                "Use the 'sandbox' object (managed by SandboxSessionManager) for all database operations. "
+                "All write operations will be recorded and require user approval."
             )
 
     # Create or get existing sandbox from manager
@@ -228,7 +220,7 @@ class DataManagerCodeAgent:
     4. Requires approval for write operations
     """
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         """
         Initialize the DataManagerCodeAgent
 
@@ -255,7 +247,7 @@ class DataManagerCodeAgent:
             model=self.model,
             verbosity_level=LogLevel.DEBUG,
             instructions=custom_instructions,
-            max_steps=5 
+            max_steps=5
         )
 
         logger.info(
@@ -267,8 +259,8 @@ class DataManagerCodeAgent:
     def process_request(
         self,
         user_request: str,
-        conversation_id: Optional[str] = None
-    ) -> Dict[str, Any]:
+        conversation_id: str | None = None
+    ) -> dict[str, Any]:
         """
         Process a natural language database request
 
@@ -320,7 +312,7 @@ class DataManagerCodeAgent:
                 "error": str(e)
             }
 
-    def get_pending_operations(self, conversation_id: str) -> List[Dict[str, Any]]:
+    def get_pending_operations(self, conversation_id: str) -> list[dict[str, Any]]:
         """
         Get pending operations for a conversation
 
@@ -346,7 +338,7 @@ class DataManagerCodeAgent:
         from backend.services.session_sandbox_manager import sandbox_session_manager
         return sandbox_session_manager.has_pending_operations(conversation_id)
 
-    def approve_and_execute_all(self, conversation_id: str) -> Dict[str, Any]:
+    def approve_and_execute_all(self, conversation_id: str) -> dict[str, Any]:
         """
         Approve and execute all pending operations for a conversation
 
@@ -378,7 +370,7 @@ class DataManagerCodeAgent:
                 "error": str(e)
             }
 
-    def reject_and_discard_all(self, conversation_id: str) -> Dict[str, Any]:
+    def reject_and_discard_all(self, conversation_id: str) -> dict[str, Any]:
         """
         Reject and discard all pending operations for a conversation
 
@@ -405,9 +397,9 @@ class DataManagerCodeAgent:
 
     def execute_pending(
         self,
-        operations_data: List[Dict[str, Any]],
+        operations_data: list[dict[str, Any]],
         conversation_id: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Execute approved pending operations (LEGACY METHOD)
 

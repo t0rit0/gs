@@ -10,26 +10,33 @@ Main endpoints:
 - Message handling: POST /api/conversations/{id}/chat
 - Conversation history: GET /api/conversations/{id}
 """
-from fastapi import FastAPI, Depends, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-from typing import Optional, List
-from pydantic import BaseModel
 from datetime import datetime
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 # Database related
 from backend.database.base import get_db
 from backend.database.schemas import (
-    PatientCreate, PatientResponse, PatientUpdate,
-    ConversationResponse, ConversationUpdate,
+    ConversationResponse,
+    ConversationUpdate,
     MessageResponse,
-    ReportCreate, ReportResponse, ReportUpdate, ReportApproval,
-    SymptomRecordCreate, SymptomRecordResponse
+    PatientCreate,
+    PatientResponse,
+    PatientUpdate,
+    ReportApproval,
+    ReportCreate,
+    ReportResponse,
+    ReportUpdate,
+    SymptomRecordCreate,
+    SymptomRecordResponse,
 )
+from backend.services.conversation_service import conversation_service
 
 # Service layer
 from backend.services.patient_service import patient_service
-from backend.services.conversation_service import conversation_service
 
 # Logging
 from drhyper.utils.logging import get_logger
@@ -76,6 +83,9 @@ async def startup_event():
     logger.info("Database initialized successfully")
     logger.info("=" * 60)
 
+    # Initialize MessageHistoryService with agent reference
+    # Will be wired to agent once agent is created (see get_main_agent)
+
 
 @app.on_event("shutdown")
 async def shutdown_event():
@@ -115,14 +125,14 @@ class InitConversationResponse(BaseModel):
 class ChatRequest(BaseModel):
     """Chat request - Reference drHyper ChatRequest"""
     message: str
-    images: Optional[List[str]] = None  # base64-encoded images
+    images: list[str] | None = None  # base64-encoded images
 
 
 class ChatResponse(BaseModel):
     """Chat response - Reference drHyper ChatResponse"""
     ai_message: str
     accomplish: bool = False
-    analysis_report: Optional[dict] = None
+    analysis_report: dict | None = None
     drhyper_state: dict
 
 
@@ -181,11 +191,11 @@ async def get_patient(
     return patient
 
 
-@app.get("/api/patients", response_model=List[PatientResponse], tags=["Patients"])
+@app.get("/api/patients", response_model=list[PatientResponse], tags=["Patients"])
 async def list_patients(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    search: Optional[str] = Query(None),
+    search: str | None = Query(None),
     db: Session = Depends(get_db)
 ):
     """
@@ -366,28 +376,29 @@ async def get_conversation(
 
 @app.get(
     "/api/conversations/{conversation_id}/messages",
-    response_model=List[MessageResponse],
+    response_model=list[MessageResponse],
     tags=["Conversations"]
 )
 async def get_conversation_messages(
     conversation_id: str,
     db: Session = Depends(get_db)
 ):
-    """Get all messages in a conversation"""
-    from backend.database.crud import message_crud, conversation_crud
+    """Get all messages in a conversation (from checkpointer or messages table)"""
+    from backend.database.crud import conversation_crud
 
     # Check if conversation exists first
     conv = conversation_crud.get(db, conversation_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
 
-    messages = message_crud.list_by_conversation(db, conversation_id)
+    from backend.services.message_history import message_history_service
+    messages = await message_history_service.get_messages(conversation_id)
     return messages
 
 
 @app.get(
     "/api/patients/{patient_id}/conversations",
-    response_model=List[ConversationResponse],
+    response_model=list[ConversationResponse],
     tags=["Conversations"]
 )
 async def get_patient_conversations(
@@ -401,7 +412,8 @@ async def get_patient_conversations(
 
     Supports pagination
     """
-    from backend.database.crud import conversation_crud, message_crud
+    from backend.database.crud import conversation_crud
+    from backend.services.message_history import message_history_service
 
     conversations, total = conversation_crud.list_by_patient(
         db, patient_id, skip, limit
@@ -410,6 +422,8 @@ async def get_patient_conversations(
     # Add message count to each conversation
     result = []
     for conv in conversations:
+        msg_count = await message_history_service.get_message_count(conv.conversation_id)
+  # noqa: E501
         conv_dict = {
             "conversation_id": conv.conversation_id,
             "patient_id": conv.patient_id,
@@ -418,7 +432,7 @@ async def get_patient_conversations(
             "status": conv.status,
             "created_at": conv.created_at.isoformat() if conv.created_at else None,
             "updated_at": conv.updated_at.isoformat() if conv.updated_at else None,
-            "message_count": message_crud.count_by_conversation(db, conv.conversation_id)
+            "message_count": msg_count
         }
         result.append(conv_dict)
 
@@ -466,6 +480,12 @@ async def get_main_agent():
         from backend.agents.main_agent import MainAgent
         _main_agent_instance = await MainAgent.create()
         logger.info("MainAgent singleton initialized")
+
+        # Wire agent to MessageHistoryService
+        from backend.services.message_history import message_history_service
+        message_history_service.set_agent(_main_agent_instance)
+        logger.info("MessageHistoryService wired to MainAgent")
+
     return _main_agent_instance
 
 
@@ -491,7 +511,7 @@ class AgentChatResponse(BaseModel):
     """Agent chat response"""
     ai_message: str
     accomplish: bool = False
-    report: Optional[str] = None
+    report: str | None = None
     has_pending_operations: bool = False
 
 
@@ -499,8 +519,8 @@ class AgentEndConversationResponse(BaseModel):
     """Agent end conversation response"""
     message: str
     has_pending_operations: bool = False
-    pending_operations: Optional[List[dict]] = None
-    report: Optional[str] = None
+    pending_operations: list[dict] | None = None
+    report: str | None = None
 
 
 class ApproveOperationsRequest(BaseModel):
@@ -513,7 +533,7 @@ class ApproveOperationsResponse(BaseModel):
     success: bool
     message: str
     executed_count: int = 0
-    error: Optional[str] = None
+    error: str | None = None
 
 
 @app.post(
@@ -557,8 +577,9 @@ async def create_agent_conversation(
         )
 
         # Create database record
-        from backend.database.crud import conversation_crud, message_crud
         import datetime
+
+        from backend.database.crud import conversation_crud
 
         db_conv = conversation_crud.create(db, {
             "conversation_id": conversation_id,
@@ -569,14 +590,7 @@ async def create_agent_conversation(
             "updated_at": datetime.datetime.now(datetime.UTC)
         })
 
-        # Save first message to database
-        from backend.database.schemas import MessageCreate
-        message_crud.create(db, MessageCreate(
-            conversation_id=conversation_id,
-            role="ai",  # Use 'ai' not 'assistant'
-            content=first_message,
-            created_at=datetime.datetime.now(datetime.UTC)
-        ))
+        # First message is automatically saved by LangGraph checkpointer - no manual write needed
 
         logger.info(f"Created MainAgent conversation: {conversation_id}")
 
@@ -616,9 +630,7 @@ async def agent_chat(
     """
     try:
         # Verify conversation exists
-        from backend.database.crud import conversation_crud, message_crud
-        from backend.database.schemas import MessageCreate
-        import datetime
+        from backend.database.crud import conversation_crud
 
         conv = conversation_crud.get(db, conversation_id)
         if not conv:
@@ -633,21 +645,7 @@ async def agent_chat(
             user_message=request.message
         )
 
-        # Save user message to database
-        message_crud.create(db, MessageCreate(
-            conversation_id=conversation_id,
-            role="human",  # Use 'human' not 'user'
-            content=request.message,
-            created_at=datetime.datetime.now(datetime.UTC)
-        ))
-
-        # Save AI message to database
-        message_crud.create(db, MessageCreate(
-            conversation_id=conversation_id,
-            role="ai",  # Use 'ai' not 'assistant'
-            content=ai_message,
-            created_at=datetime.datetime.now(datetime.UTC)
-        ))
+        # Messages are automatically saved by LangGraph checkpointer - no manual write needed
 
         # Check for pending operations
         has_pending = agent.has_pending_operations(conversation_id)
@@ -836,7 +834,7 @@ async def get_conversation_report(
 
     Returns the report if one has been generated for this conversation.
     """
-    from backend.database.crud import report_crud, conversation_crud
+    from backend.database.crud import conversation_crud, report_crud
 
     # Verify conversation exists
     conv = conversation_crud.get(db, conversation_id)
@@ -866,7 +864,7 @@ async def create_conversation_report(
     This is typically called automatically when a report is generated,
     but can also be called manually if needed.
     """
-    from backend.database.crud import report_crud, conversation_crud
+    from backend.database.crud import conversation_crud, report_crud
 
     # Verify conversation exists
     conv = conversation_crud.get(db, conversation_id)
@@ -909,7 +907,7 @@ async def approve_conversation_report(
         approved: True to approve, False to reject
         notes: Optional notes about the approval/rejection
     """
-    from backend.database.crud import report_crud, conversation_crud
+    from backend.database.crud import conversation_crud, report_crud
 
     # Verify conversation exists
     conv = conversation_crud.get(db, conversation_id)
@@ -938,7 +936,7 @@ async def approve_conversation_report(
 
 @app.get(
     "/api/patients/{patient_id}/reports",
-    response_model=List[ReportResponse],
+    response_model=list[ReportResponse],
     tags=["Reports"]
 )
 async def get_patient_reports(
@@ -951,7 +949,7 @@ async def get_patient_reports(
 
     Returns reports ordered by creation date (newest first).
     """
-    from backend.database.crud import report_crud, patient_crud
+    from backend.database.crud import patient_crud, report_crud
 
     # Verify patient exists
     patient = patient_crud.get(db, patient_id)
@@ -1038,7 +1036,11 @@ async def delete_report(
 # Health Metrics Endpoints (Week 7 - Long-term Management)
 # ============================================
 
-from backend.api.schemas import MetricRecordCreate, MetricRecordResponse, MetricTrendResponse
+from backend.api.schemas import (
+    MetricRecordCreate,
+    MetricRecordResponse,
+    MetricTrendResponse,
+)
 from backend.services.metric_crud import MetricCRUD
 from backend.services.trend_analysis_service import TrendAnalysisService
 
@@ -1063,7 +1065,7 @@ def create_metric_record(
     patient = patient_crud.get(db, patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    
+
     try:
         new_record = MetricCRUD.create_record(
             db=db,
@@ -1084,10 +1086,10 @@ def create_metric_record(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.get("/api/patients/{patient_id}/metrics", response_model=List[MetricRecordResponse])
+@app.get("/api/patients/{patient_id}/metrics", response_model=list[MetricRecordResponse])
 def get_metric_records(
     patient_id: str,
-    metric_name: Optional[str] = Query(None, description="Filter by metric name"),
+    metric_name: str | None = Query(None, description="Filter by metric name"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum records to return"),
     db: Session = Depends(get_db)
 ):
@@ -1103,14 +1105,14 @@ def get_metric_records(
     patient = patient_crud.get(db, patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    
+
     records = MetricCRUD.get_records(
         db=db,
         patient_id=patient_id,
         metric_name=metric_name,
         limit=limit
     )
-    
+
     # Convert ORM models to dict to ensure component fields are included
     return [record.to_dict() for record in records]
 
@@ -1132,16 +1134,16 @@ def get_latest_metric(
     patient = patient_crud.get(db, patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    
+
     record = MetricCRUD.get_latest_record(
         db=db,
         patient_id=patient_id,
         metric_name=metric_name
     )
-    
+
     if not record:
         raise HTTPException(status_code=404, detail=f"No records found for {metric_name}")
-    
+
     # Convert ORM model to dict to ensure component fields are included
     return record.to_dict()
 
@@ -1170,18 +1172,18 @@ def get_metric_trend(
     patient = patient_crud.get(db, patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    
+
     trend_service = TrendAnalysisService(db)
-    
+
     analysis = trend_service.analyze_trend(
         patient_id=patient_id,
         metric_name=metric_name,
         days=days
     )
-    
+
     if not analysis:
         raise HTTPException(status_code=404, detail="No data available for trend analysis")
-    
+
     return analysis
 
 
@@ -1189,12 +1191,12 @@ def get_metric_trend(
 # Symptom Management Endpoints
 # ============================================
 
-@app.get("/api/patients/{patient_id}/symptoms", response_model=List[SymptomRecordResponse])
+@app.get("/api/patients/{patient_id}/symptoms", response_model=list[SymptomRecordResponse])
 async def get_patient_symptoms(
     patient_id: str,
-    start_time: Optional[str] = Query(None, description="Start time (ISO format)"),
-    end_time: Optional[str] = Query(None, description="End time (ISO format)"),
-    status: Optional[str] = Query(None, description="Filter by status (active/resolved/chronic)"),
+    start_time: str | None = Query(None, description="Start time (ISO format)"),
+    end_time: str | None = Query(None, description="End time (ISO format)"),
+    status: str | None = Query(None, description="Filter by status (active/resolved/chronic)"),
     db: Session = Depends(get_db)
 ):
     """
@@ -1209,6 +1211,7 @@ async def get_patient_symptoms(
     - List of symptom records sorted by timestamp (newest first)
     """
     from datetime import datetime
+
     from backend.database.crud import PatientCRUD
 
     # Verify patient exists
