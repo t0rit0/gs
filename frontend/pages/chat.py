@@ -22,6 +22,7 @@ from frontend.utils.helpers import (
     format_timestamp,
     display_report_approval_ui,
     display_pending_operations_ui,
+    display_pending_medications_review_ui,
 )
 
 
@@ -398,6 +399,10 @@ def display_chat_interface(patient_info: dict):
             st.session_state.pending_operations,
             st.session_state.current_conversation_id
         )
+
+    # Check for pending AI-generated medication recommendations from approved reports
+    if st.session_state.get("pending_medications"):
+        display_pending_medications_review_ui()
 
     st.markdown("---")
 

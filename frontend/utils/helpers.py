@@ -421,6 +421,12 @@ def display_report_approval_ui(report: str, conversation_id: str, patient_id: st
             # Approve report
             result = client.approve_report(conversation_id, approved=True, notes=notes if notes.strip() else None)
 
+            # Store pending medications if returned
+            if result and "pending_medications" in result and result["pending_medications"]:
+                st.session_state.pending_medications = result["pending_medications"]
+                st.session_state.pending_med_conversation_id = conversation_id
+                st.session_state.pending_med_patient_id = patient_id
+
             st.success("✅ 报告已批准并保存 / Report approved and saved")
             st.session_state.pending_report = None
             st.rerun()
@@ -458,6 +464,12 @@ def display_report_approval_ui(report: str, conversation_id: str, patient_id: st
 
             # Approve report
             result = client.approve_report(conversation_id, approved=True, notes=notes if notes.strip() else None)
+
+            # Store pending medications if returned
+            if result and "pending_medications" in result and result["pending_medications"]:
+                st.session_state.pending_medications = result["pending_medications"]
+                st.session_state.pending_med_conversation_id = conversation_id
+                st.session_state.pending_med_patient_id = patient_id
 
             st.success("✅ 报告已修改并批准 / Report modified and approved")
             st.session_state.pending_report = None
@@ -518,3 +530,123 @@ def display_pending_operations_ui(pending_operations: list, conversation_id: str
                 st.rerun()
             except Exception as e:
                 st.error(f"取消失败 / Cancellation failed: {str(e)}")
+
+
+def display_pending_medications_review_ui():
+    """
+    Display pending AI-generated medication recommendations for doctor review.
+
+    This is called after a report is approved, when the approval response
+    contained pending medication cards extracted from the report.
+    """
+    pending_meds = st.session_state.get("pending_medications", [])
+    if not pending_meds:
+        return
+
+    conversation_id = st.session_state.get("pending_med_conversation_id", "")
+    patient_id = st.session_state.get("pending_med_patient_id", "")
+
+    st.markdown("---")
+    st.markdown("### 📋 AI 药物建议审核 / AI Medication Recommendations")
+    st.info("以下药物建议已从诊断报告中自动提取，请逐个审核。批准后将添加到患者用药计划。/ Please review each medication recommendation extracted from the diagnostic report.")
+    st.markdown("---")
+
+    client = st.session_state.backend_client
+
+    for i, med in enumerate(pending_meds):
+        card_id = med.get("card_id")
+        drug_name = med.get("drug_name", "未知药品")
+        generic_name = med.get("generic_name", "")
+        dose = med.get("dose", 0)
+        dose_unit = med.get("dose_unit", "mg")
+        route = med.get("route", "口服")
+        frequency = med.get("frequency", "")
+        duration_days = med.get("duration_days", 0)
+        instructions = med.get("instructions", "")
+
+        with st.container():
+            col1, col2 = st.columns([4, 1])
+
+            with col1:
+                if generic_name:
+                    st.markdown(f"**💊 {drug_name} ({generic_name})** {dose}{dose_unit}")
+                else:
+                    st.markdown(f"**💊 {drug_name}** {dose}{dose_unit}")
+                st.caption(f"用法：{route} | {frequency} | 疗程：{duration_days}天")
+                if instructions:
+                    st.caption(f"说明：{instructions}")
+
+            with col2:
+                col_approve, col_reject = st.columns(2)
+                with col_approve:
+                    if st.button("✅ 批准", key=f"approve_med_{i}_{card_id}", use_container_width=True):
+                        try:
+                            client.update_medication_card(
+                                patient_id,
+                                card_id,
+                                {"status": "active"}
+                            )
+                            st.success(f"✅ {drug_name} 已批准")
+                            # Remove from session state
+                            st.session_state.pending_medications = [
+                                m for m in pending_meds if m.get("card_id") != card_id
+                            ]
+                            if not st.session_state.pending_medications:
+                                st.session_state.pending_medications = None
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"批准失败: {str(e)}")
+
+                with col_reject:
+                    if st.button("❌ 拒绝", key=f"reject_med_{i}_{card_id}", use_container_width=True):
+                        try:
+                            client.update_medication_card(
+                                patient_id,
+                                card_id,
+                                {"status": "discontinued"}
+                            )
+                            st.warning(f"❌ {drug_name} 已拒绝")
+                            # Remove from session state
+                            st.session_state.pending_medications = [
+                                m for m in pending_meds if m.get("card_id") != card_id
+                            ]
+                            if not st.session_state.pending_medications:
+                                st.session_state.pending_medications = None
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"拒绝失败: {str(e)}")
+
+            st.divider()
+
+    # Option to dismiss all remaining
+    st.markdown("---")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("✅ 批准全部", type="primary", use_container_width=True, key="approve_all_meds"):
+            try:
+                for med in pending_meds:
+                    client.update_medication_card(
+                        patient_id,
+                        med.get("card_id"),
+                        {"status": "active"}
+                    )
+                st.success(f"✅ 已批准全部 {len(pending_meds)} 个药物")
+                st.session_state.pending_medications = None
+                st.rerun()
+            except Exception as e:
+                st.error(f"批准全部失败: {str(e)}")
+
+    with col2:
+        if st.button("❌ 拒绝全部", type="secondary", use_container_width=True, key="reject_all_meds"):
+            try:
+                for med in pending_meds:
+                    client.update_medication_card(
+                        patient_id,
+                        med.get("card_id"),
+                        {"status": "discontinued"}
+                    )
+                st.warning(f"❌ 已拒绝全部 {len(pending_meds)} 个药物")
+                st.session_state.pending_medications = None
+                st.rerun()
+            except Exception as e:
+                st.error(f"拒绝全部失败: {str(e)}")

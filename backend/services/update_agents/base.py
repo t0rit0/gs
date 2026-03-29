@@ -14,8 +14,9 @@ Shared infrastructure:
 
 import re
 import logging
+import threading
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional, Tuple, Callable
 from pathlib import Path
 from datetime import datetime
 
@@ -76,10 +77,21 @@ Generate code that:
 
 Return ONLY the Python code without markdown code blocks."""
 
-    def __init__(self, db_session: Session, config_path: Optional[str] = None):
-        self.db = db_session
+    def __init__(self, session_factory: Callable[[], Session], config_path: Optional[str] = None):
+        # Support both SessionLocal (callable factory) and existing Session instances
+        # for backward compatibility with tests and sync code paths.
+        if isinstance(session_factory, Session):
+            self._session_factory = lambda: session_factory
+            self._owns_session = False
+        else:
+            self._session_factory = session_factory
+            self._owns_session = True
+        # Thread-local storage for per-thread DB session
+        self._thread_local = threading.local()
+
         self.config = get_config(config_path)
         self.max_retries = 3
+        self._config_path = config_path
 
         model_name = self.config.get("main_agent.model", self.config.get_model())
         temperature = self.config.get("main_agent.temperature", 0.7)
@@ -94,6 +106,15 @@ Return ONLY the Python code without markdown code blocks."""
         self._current_patient_id: Optional[str] = None
         logger.info(f"{self.__class__.__name__} initialized with model={model_name}")
 
+    @property
+    def db(self) -> Session:
+        """Thread-local DB session. Each thread gets its own session."""
+        return getattr(self._thread_local, 'db', None)
+
+    @db.setter
+    def db(self, value):
+        self._thread_local.db = value
+
     # ---- Template Method ----
 
     def update_node(
@@ -106,6 +127,9 @@ Return ONLY the Python code without markdown code blocks."""
         """
         Orchestrate the full update for a single node.
 
+        Creates a dedicated DB session for thread safety when called from
+        concurrent contexts (e.g., update_all_nodes_async).
+
         Workflow:
         1. pre_execute_hook()  -> None means skip
         2. format_prompt()     -> prompt
@@ -116,34 +140,40 @@ Return ONLY the Python code without markdown code blocks."""
         Returns True if update was successful or node was skipped.
         """
         self._current_patient_id = patient_id
+        self._thread_local.db = self._session_factory()
 
-        # Step 1: Pre-execution hook
-        modified_data = self.pre_execute_hook(node_id, node_data)
-        if modified_data is None:
-            logger.debug(f"[{self.handler_name}] Skipping node {node_id} (pre_execute_hook returned None)")
-            return True  # Skipped, not failed
+        try:
+            # Step 1: Pre-execution hook
+            modified_data = self.pre_execute_hook(node_id, node_data)
+            if modified_data is None:
+                logger.debug(f"[{self.handler_name}] Skipping node {node_id} (pre_execute_hook returned None)")
+                return True  # Skipped, not failed
 
-        # Step 2: Build prompt
-        prompt = self.format_prompt(node_id, modified_data, patient_id)
+            # Step 2: Build prompt
+            prompt = self.format_prompt(node_id, modified_data, patient_id)
 
-        # Step 3: Generate and execute code with retry loop
-        success, result = self._generate_and_execute_code(
-            entity_graph, node_id, patient_id, prompt
-        )
+            # Step 3: Generate and execute code with retry loop
+            success, result = self._generate_and_execute_code(
+                entity_graph, node_id, patient_id, prompt
+            )
 
-        # Step 4: Verify result
-        if success and result:
-            verified = self.verify_result(result, modified_data)
-            if not verified:
-                logger.warning(
-                    f"[{self.handler_name}] Result verification failed for node {node_id}: {result}"
-                )
-                success = False
+            # Step 4: Verify result
+            if success and result:
+                verified = self.verify_result(result, modified_data)
+                if not verified:
+                    logger.warning(
+                        f"[{self.handler_name}] Result verification failed for node {node_id}: {result}"
+                    )
+                    success = False
 
-        # Step 5: Post-execution hook
-        self.post_execute_hook(entity_graph, node_id, modified_data, success, result)
+            # Step 5: Post-execution hook
+            self.post_execute_hook(entity_graph, node_id, modified_data, success, result)
 
-        return success
+            return success
+        finally:
+            if self._owns_session:
+                self._thread_local.db.close()
+            self._thread_local.db = None
 
     # ---- Abstract Methods ----
 

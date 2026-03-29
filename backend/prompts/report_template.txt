@@ -64,3 +64,33 @@ Requirements:
 3. Use the key findings as the foundation for your recommendations
 4. Be professional, clear, and actionable in your recommendations
 5. Write in both Chinese and English where appropriate for a bilingual medical report
+
+## CRITICAL: Structured Medication Output
+
+After the Markdown report, you MUST append a structured medication section using XML format. This section is separated by `---MEDICATIONS---` and will be parsed by the system automatically.
+
+Format:
+```
+---MEDICATIONS---
+<medications>
+  <medication>
+    <drug_name>药品名称</drug_name>
+    <generic_name>通用名(英文)</generic_name>
+    <dose>5</dose>
+    <dose_unit>mg</dose_unit>
+    <route>口服</route>
+    <frequency>一天一次</frequency>
+    <duration_days>30</duration_days>
+    <instructions>用药注意事项</instructions>
+  </medication>
+</medications>
+```
+
+Rules for the medication XML:
+1. Output exactly ONE `<medications>` block after the `---MEDICATIONS---` separator
+2. Each `<medication>` element must contain ALL child tags: drug_name, generic_name, dose (number), dose_unit, route, frequency, duration_days (number, 0 if PRN), instructions
+3. If there are NO medication recommendations, output an empty block: `<medications></medications>`
+4. Only include medications you genuinely recommend — do NOT include lifestyle ormonitoring advice here
+5. Use Chinese for drug_name, route, frequency, instructions; use English for generic_name
+6. The dose must be a plain number (e.g., "5", not "5mg")
+7. The duration_days must be a plain integer (e.g., "30", not "30天")

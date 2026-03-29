@@ -94,7 +94,7 @@ async def update_graph_tool_node(state: MainAgentState) -> Dict[str, Any]:
     start_time = time.time()
     
     # Get EntityGraph from manager using conversation_id
-    entity_graph = entity_graph_manager.get_or_create(
+    entity_graph = await entity_graph_manager.async_get_or_create(
         conversation_id=state["conversation_id"],
         patient_id=state["patient_id"]
     )

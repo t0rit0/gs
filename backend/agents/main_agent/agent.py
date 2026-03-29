@@ -450,7 +450,7 @@ Your question:"""
 
         # Get or create EntityGraph via manager (pre-loads into cache)
         logger.debug(f"Creating EntityGraph for conversation {conversation_id[:8]}")
-        entity_graph = self.entity_graph_manager.get_or_create(
+        entity_graph = await self.entity_graph_manager.async_get_or_create(
             conversation_id=conversation_id,
             patient_id=patient_id,
             target=target

@@ -5,13 +5,15 @@ Delegates to the handler registry and individual handlers.
 Maintains the exact same public API as the original UpdateAgent.
 
 Usage:
-    agent = UpdateAgent(db_session)
+    agent = UpdateAgent(session_factory)
     stats = agent.update_all_nodes(entity_graph, patient_id)
+    # or for parallel execution:
+    stats = await agent.update_all_nodes_async(entity_graph, patient_id)
 """
 
 import asyncio
 import logging
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Dict, Any, Optional, List, Tuple, Callable
 from sqlalchemy.orm import Session
 
 from backend.config.config_manager import get_config
@@ -33,12 +35,12 @@ class UpdateAgent:
     Public API is identical to the original UpdateAgent.
     """
 
-    def __init__(self, db_session: Session, config_path: Optional[str] = None):
-        self.db = db_session
+    def __init__(self, session_factory: Callable[[], Session], config_path: Optional[str] = None):
+        self.db = None
         self.config = get_config(config_path)
         self._registry = HandlerRegistry()
         self._handlers: List[BaseUpdateAgent] = self._registry.create_handlers(
-            db_session, config_path
+            session_factory, config_path
         )
         self._current_patient_id: Optional[str] = None
         logger.info(f"UpdateAgent facade initialized with {len(self._handlers)} handlers")
@@ -217,4 +219,4 @@ class UpdateAgent:
         return None
 
     def __repr__(self):
-        return f"UpdateAgent(handlers={len(self._handlers)}, db_session={type(self.db).__name__})"
+        return f"UpdateAgent(handlers={len(self._handlers)})"

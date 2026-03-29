@@ -57,7 +57,68 @@ class EntityGraphManager:
         target: str = "Hypertension diagnosis"
     ) -> Optional[EntityGraph]:
         """
-        Get EntityGraph from cache or create if not exists
+        Get EntityGraph from cache or create if not exists (sync version).
+
+        For new graph creation, this uses the sync UpdateAgent path.
+        Prefer async_get_or_create when in an async context for parallel updates.
+
+        Args:
+            conversation_id: Conversation identifier
+            patient_id: Patient identifier
+            target: Diagnostic target
+
+        Returns:
+            EntityGraph instance or None if error occurs
+        """
+        with self._lock:
+            # Check cache first
+            if conversation_id in self._cache:
+                logger.debug(f"EntityGraph cache hit: {conversation_id}")
+                return self._cache[conversation_id]
+
+            # Try to load from database (sync path for backward compatibility)
+            try:
+                with SessionLocal() as db:
+                    db_conv = conversation_crud.get(db, conversation_id)
+
+                    if db_conv and hasattr(db_conv, 'entity_graph_state') and db_conv.entity_graph_state:
+                        logger.info(f"Loading EntityGraph from database: {conversation_id}")
+                        entity_graph = self._deserialize_entity_graph(
+                            db_conv.entity_graph_state, patient_id, target
+                        )
+                        self._cache[conversation_id] = entity_graph
+                        logger.info(f"EntityGraph cached for conversation: {conversation_id}")
+                        return entity_graph
+
+                # Not in database - create new EntityGraph (sync path)
+                logger.info(f"Creating new EntityGraph for conversation: {conversation_id}")
+                entity_graph = self._create_entity_graph_sync(conversation_id, patient_id, target)
+
+                # Add to cache (evict oldest if cache is full)
+                if len(self._cache) >= self.cache_size:
+                    oldest_key = next(iter(self._cache))
+                    del self._cache[oldest_key]
+                    logger.debug(f"EntityGraph cache eviction: {oldest_key}")
+
+                self._cache[conversation_id] = entity_graph
+                logger.info(f"EntityGraph cached for conversation: {conversation_id}")
+
+                return entity_graph
+
+            except Exception as e:
+                logger.error(f"Error creating/loading EntityGraph: {e}")
+                return None
+
+    async def async_get_or_create(
+        self,
+        conversation_id: str,
+        patient_id: str,
+        target: str = "Hypertension diagnosis"
+    ) -> Optional[EntityGraph]:
+        """
+        Get EntityGraph from cache or create if not exists (async version).
+
+        Uses parallel UpdateAgent execution for new graph creation.
 
         Args:
             conversation_id: Conversation identifier
@@ -75,7 +136,7 @@ class EntityGraphManager:
 
             # Try to load from database
             try:
-                entity_graph = self._load_from_database(conversation_id, patient_id, target)
+                entity_graph = await self._load_from_database(conversation_id, patient_id, target)
 
                 # Add to cache (evict oldest if cache is full)
                 if len(self._cache) >= self.cache_size:
@@ -200,20 +261,20 @@ class EntityGraphManager:
 
         logger.info(f"Updated patient {patient_id} with {len(new_symptoms)} symptoms")
 
-    def _apply_updates_to_graph(
+    async def _apply_updates_to_graph(
         self,
         entity_graph,
         patient_id: str,
         conversation_id: str
     ) -> None:
         """
-        Apply UpdateAgent updates to EntityGraph nodes
-        
+        Apply UpdateAgent updates to EntityGraph nodes using parallel async execution.
+
         This method:
         1. Uses UpdateAgent to update metric nodes from database
         2. Updates symptom nodes from patient.symptoms
         3. Applies time decay to all nodes
-        
+
         Args:
             entity_graph: EntityGraph instance
             patient_id: Patient identifier
@@ -221,24 +282,23 @@ class EntityGraphManager:
         """
         try:
             logger.info(f"[conv:{conversation_id[:8]}] Applying UpdateAgent updates to EntityGraph")
-            
+
             # Import UpdateAgent here to avoid circular imports
             from backend.services.update_agent import UpdateAgent
-            
-            # Create UpdateAgent with database session
-            with SessionLocal() as db:
-                update_agent = UpdateAgent(db)
-                
-                # Update all nodes (metrics, symptoms, time decay)
-                stats = update_agent.update_all_nodes(entity_graph, patient_id)
-                
-                logger.info(
-                    f"[conv:{conversation_id[:8]}] UpdateAgent complete: "
-                    f"{stats['metric_updated']} metrics updated, "
-                    f"{stats['symptom_updated']} symptoms updated, "
-                    f"{stats['time_decay_applied']} nodes with time decay applied"
-                )
-        
+
+            # Create UpdateAgent with session factory for thread-safe parallel execution
+            update_agent = UpdateAgent(SessionLocal)
+
+            # Update all nodes in parallel
+            stats = await update_agent.update_all_nodes_async(entity_graph, patient_id)
+
+            logger.info(
+                f"[conv:{conversation_id[:8]}] UpdateAgent complete: "
+                f"{stats['metric_updated']} metrics updated, "
+                f"{stats['symptom_updated']} symptoms updated, "
+                f"{stats['time_decay_applied']} nodes with time decay applied"
+            )
+
         except Exception as e:
             logger.error(f"[conv:{conversation_id[:8]}] Error applying UpdateAgent updates: {e}")
             # Apply time decay even if UpdateAgent fails
@@ -261,7 +321,7 @@ class EntityGraphManager:
                 del self._cache[conversation_id]
                 logger.info(f"EntityGraph removed from cache: {conversation_id}")
 
-    def _load_from_database(
+    async def _load_from_database(
         self,
         conversation_id: str,
         patient_id: str,
@@ -290,9 +350,9 @@ class EntityGraphManager:
 
         # Not in database - create new EntityGraph
         logger.info(f"Creating new EntityGraph for conversation: {conversation_id}")
-        return self._create_entity_graph(conversation_id, patient_id, target)
+        return await self._create_entity_graph(conversation_id, patient_id, target)
 
-    def _create_entity_graph(
+    async def _create_entity_graph(
         self,
         conversation_id: str,
         patient_id: str,
@@ -359,7 +419,91 @@ class EntityGraphManager:
         entity_graph.init(save=False, patient_context=patient_context_dict)
 
         # Apply UpdateAgent to refresh metric and symptom nodes from database
-        self._apply_updates_to_graph(entity_graph, patient_id, conversation_id)
+        await self._apply_updates_to_graph(entity_graph, patient_id, conversation_id)
+
+        node_count = entity_graph.entity_graph.number_of_nodes()
+        logger.info(f"EntityGraph created and initialized for: {conversation_id} with {node_count} nodes")
+
+        return entity_graph
+
+    def _create_entity_graph_sync(
+        self,
+        conversation_id: str,
+        patient_id: str,
+        target: str
+    ) -> EntityGraph:
+        """
+        Create new EntityGraph instance (sync version, used by get_or_create).
+
+        Uses sequential UpdateAgent for backward compatibility.
+        """
+        # Load DrHyper models
+        drhyper_config = DrHyperConfig()
+
+        conv_model = load_chat_model(
+            provider=drhyper_config.conversation_llm.provider,
+            model_name=drhyper_config.conversation_llm.model,
+            api_key=drhyper_config.conversation_llm.api_key,
+            base_url=drhyper_config.conversation_llm.base_url,
+            temperature=drhyper_config.conversation_llm.temperature,
+            max_tokens=drhyper_config.conversation_llm.max_tokens
+        )
+
+        graph_model = load_chat_model(
+            provider=drhyper_config.graph_llm.provider,
+            model_name=drhyper_config.graph_llm.model,
+            api_key=drhyper_config.graph_llm.api_key,
+            base_url=drhyper_config.graph_llm.base_url,
+            temperature=drhyper_config.graph_llm.temperature,
+            max_tokens=drhyper_config.graph_llm.max_tokens
+        )
+
+        # Create EntityGraph with max_nodes parameter
+        config = get_config()
+        max_nodes = config.get("main_agent.max_nodes", None)
+
+        entity_graph = EntityGraph(
+            target=target,
+            graph_model=graph_model,
+            conv_model=conv_model,
+            max_nodes=max_nodes
+        )
+
+        # Load patient context
+        from backend.services.patient_context_builder import PatientContextBuilder
+        patient_context_builder = PatientContextBuilder()
+
+        with SessionLocal() as db:
+            patient_context = patient_context_builder.build(db, patient_id)
+
+        # Convert to dict format expected by EntityGraph
+        patient_context_dict = {
+            "patient_id": patient_context.patient_id,
+            "basic_info": patient_context.basic_info,
+            "patient_text_records": patient_context.patient_text_records
+        }
+
+        # Initialize EntityGraph with patient context
+        entity_graph.init(save=False, patient_context=patient_context_dict)
+
+        # Apply UpdateAgent (sync, sequential)
+        from backend.services.update_agent import UpdateAgent
+        try:
+            update_agent = UpdateAgent(SessionLocal)
+            stats = update_agent.update_all_nodes(entity_graph, patient_id)
+            logger.info(
+                f"[conv:{conversation_id[:8]}] UpdateAgent complete: "
+                f"{stats['metric_updated']} metrics, "
+                f"{stats['symptom_updated']} symptoms, "
+                f"{stats['time_decay_applied']} time decay"
+            )
+        except Exception as e:
+            logger.error(f"[conv:{conversation_id[:8]}] Error applying UpdateAgent: {e}")
+            try:
+                decay_executor = TimeDecayExecutor()
+                decay_executor.apply_decay_to_all_nodes(entity_graph)
+            except Exception:
+                pass
 
         node_count = entity_graph.entity_graph.number_of_nodes()
         logger.info(f"EntityGraph created and initialized for: {conversation_id} with {node_count} nodes")

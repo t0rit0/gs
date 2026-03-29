@@ -225,6 +225,25 @@ class BackendClient:
         """Get all reports for a patient"""
         return self._request("GET", f"/api/patients/{patient_id}/reports", params={"limit": limit})
 
+    def update_medication_card(
+        self,
+        patient_id: str,
+        card_id: str,
+        updates: dict[str, Any]
+    ) -> dict[str, Any]:
+        """
+        Update a medication card (e.g., change status).
+
+        Args:
+            patient_id: Patient ID
+            card_id: Medication card ID
+            updates: Fields to update (e.g., {"status": "active"})
+
+        Returns:
+            Updated medication card
+        """
+        return self._request("PUT", f"/api/patients/{patient_id}/medications/{card_id}", json=updates)
+
     def get_pending_operations(self, conversation_id: str) -> dict[str, Any]:
         """Get pending database operations for a conversation"""
         return self._request("GET", f"/api/conversations/{conversation_id}/pending-operations")

@@ -889,7 +889,6 @@ async def create_conversation_report(
 
 @app.post(
     "/api/conversations/{conversation_id}/approve-report",
-    response_model=ReportResponse,
     tags=["Reports"]
 )
 async def approve_conversation_report(
@@ -931,7 +930,34 @@ async def approve_conversation_report(
 
     logger.info(f"Report {report.report_id} {new_status} for conversation {conversation_id}")
 
-    return updated_report
+    # If approved, extract medications and create pending MedicationCards
+    pending_medications = []
+    if approval.approved and updated_report.full_report:
+        try:
+            from backend.services.report_medicine_service import ReportMedicineService
+            med_service = ReportMedicineService(db)
+            medications = med_service.parse_medications_from_report(updated_report.full_report)
+            if medications:
+                pending_cards = med_service.create_pending_medications(
+                    patient_id=updated_report.patient_id,
+                    conversation_id=conversation_id,
+                    report_id=updated_report.report_id,
+                    medications=medications,
+                )
+                pending_medications = [card.to_dict() for card in pending_cards]
+                logger.info(
+                    f"Created {len(pending_medications)} pending medication cards "
+                    f"from report {updated_report.report_id}"
+                )
+        except Exception as e:
+            logger.error(f"Failed to create pending medications from report: {e}", exc_info=True)
+
+    # Return report with pending medications
+    response = updated_report.to_dict()
+    if pending_medications:
+        response["pending_medications"] = pending_medications
+
+    return response
 
 
 @app.get(

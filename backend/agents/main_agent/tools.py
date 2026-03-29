@@ -109,7 +109,7 @@ async def get_next_diagnostic_question_node(state: Dict[str, Any]) -> Dict[str, 
     start_time = time.time()
 
     # Get EntityGraph from manager
-    entity_graph = entity_graph_manager.get_or_create(
+    entity_graph = await entity_graph_manager.async_get_or_create(
         conversation_id=state.get("conversation_id", ""),
         patient_id=state.get("patient_id", "")
     )
@@ -321,7 +321,7 @@ async def generate_diagnostic_report_node(state: Dict[str, Any]) -> Dict[str, An
     start_time = time.time()
 
     # Get EntityGraph from manager
-    entity_graph = entity_graph_manager.get_or_create(
+    entity_graph = await entity_graph_manager.async_get_or_create(
         conversation_id=state.get("conversation_id", ""),
         patient_id=state.get("patient_id", "")
     )
@@ -391,9 +391,19 @@ Be professional, clear, and actionable in your recommendations."""
                      "report_length": len(report_text),
                      "latency_ms": elapsed * 1000
                  })
+
+        # Parse structured medication data from report XML block
+        from backend.services.report_medicine_service import parse_medications_from_report
+        medications_raw = parse_medications_from_report(report_text)
+        if medications_raw:
+            logger.info(f"[conv:{conversation_id[:8]}] Parsed {len(medications_raw)} medications from report")
+        else:
+            logger.debug(f"[conv:{conversation_id[:8]}] No medications found in report")
+
         return {
             "report": report_text,
-            "report_status": "generated"
+            "report_status": "generated",
+            "medications_raw": medications_raw,
         }
 
     except Exception as e:

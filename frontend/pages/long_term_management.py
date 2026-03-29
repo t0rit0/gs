@@ -175,8 +175,19 @@ def render_metrics_overview_section(patient_id: str, api_base_url: str):
                                     component_names[0]: float(value_num)
                                 })
                             else:
-                                # No value available
-                                values.append({"value": 0})
+                                # Fallback: try parsing value_string as numeric
+                                parsed = None
+                                if value_str:
+                                    try:
+                                        parsed = float(value_str)
+                                    except (ValueError, TypeError):
+                                        pass
+                                if parsed is not None:
+                                    if not component_names:
+                                        component_names = ["Value"]
+                                    values.append({component_names[0]: parsed})
+                                else:
+                                    values.append({"value": 0})
                     
                     # Import chart functions and create chart
                     from frontend.components.metrics import create_line_chart, create_bp_chart

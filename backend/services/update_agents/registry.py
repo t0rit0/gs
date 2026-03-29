@@ -6,7 +6,7 @@ is used to process that node.
 """
 
 import logging
-from typing import Dict, Any, List, Optional, Tuple, Type
+from typing import Dict, Any, List, Optional, Tuple, Type, Callable
 
 from drhyper.utils.logging import get_logger
 
@@ -35,13 +35,13 @@ class HandlerRegistry:
         """
         self._handler_classes = handler_classes or self.DEFAULT_HANDLER_CLASSES
 
-    def create_handlers(self, db_session, config_path=None) -> list:
-        """Instantiate all handlers with the given db session."""
+    def create_handlers(self, session_factory: Callable, config_path=None) -> list:
+        """Instantiate all handlers with the given session factory."""
         handlers = []
         for cls_ref in self._handler_classes:
             handler_cls = self._resolve_class(cls_ref)
             if handler_cls:
-                handlers.append(handler_cls(db_session, config_path))
+                handlers.append(handler_cls(session_factory, config_path))
             else:
                 logger.warning(f"Could not resolve handler class: {cls_ref}")
         return handlers

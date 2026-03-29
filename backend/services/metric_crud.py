@@ -167,6 +167,12 @@ class MetricCRUD:
                         component_2_value = float(parts[1])
                     except ValueError:
                         pass
+            else:
+                # Try parsing as numeric string
+                try:
+                    value_numeric = float(value)
+                except ValueError:
+                    pass
         
         # Determine metric category
         metric_category = MetricCRUD._categorize_metric(metric_name)
