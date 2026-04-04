@@ -6,12 +6,11 @@ Each preset is a pure Python function that queries the DB and returns node_data.
 
 Key design:
 - Built-in preset functions for all known metric types (no LLM needed)
+- YAML-generated presets for new metric types (via PresetGeneratorAgent)
 - Generic fallback for unknown metrics using _single_value_latest pattern
-- LLM-based auto-generation for truly new metric types (called once, cached)
-- All preset functions are deterministic — same inputs produce same outputs
+- 3-tier precedence: built-in > YAML > generic fallback
 """
 
-import re
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
@@ -19,10 +18,6 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from backend.services.metric_crud import MetricCRUD
-from backend.services.update_agents.metric_handler import (
-    ABSTRACT_NODE_PATTERNS,
-    NODE_TO_METRIC_MAPPING,
-)
 from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -33,20 +28,42 @@ PresetFunc = Callable[
     dict[str, Any] | None,
 ]
 
+# Built-in metric names that never need YAML/agent generation
+BUILTIN_METRIC_NAMES = frozenset({
+    "Blood Pressure",
+    "Systolic BP",
+    "Diastolic BP",
+    "Heart Rate",
+    "Weight",
+    "BMI",
+    "Body Temperature",
+    "Glucose",
+    "Blood Glucose",
+    "HbA1c",
+    "Creatinine",
+    "eGFR",
+    "Total Cholesterol",
+    "LDL Cholesterol",
+    "HDL Cholesterol",
+    "Triglycerides",
+    "TSH",
+})
+
 
 class MetricPresetRegistry:
     """
     Registry of metric preset functions.
 
     Each metric type maps to a list of (preset_suffix, preset_func) tuples.
-    For unknown metric types, falls back to a generic function.
-    For truly new metrics, LLM auto-generates a preset (one-time, cached).
+    Precedence: built-in presets > YAML presets > generic fallback.
     """
 
     def __init__(self):
         self._registry: dict[str, list[tuple[str, PresetFunc]]] = {}
+        self._yaml_presets: dict[str, list[tuple[str, PresetFunc]]] = {}
         self._fallback_cache: dict[str, PresetFunc] = {}
         self._register_builtin_presets()
+        self._load_yaml_presets()
 
     def _register_builtin_presets(self) -> None:
         """Register all known metric type presets."""
@@ -71,73 +88,54 @@ class MetricPresetRegistry:
         }
         self._registry = builtin
 
+    def _load_yaml_presets(self) -> None:
+        """Load presets from metric_presets.yaml."""
+        try:
+            from backend.services.preset_func_factory import (
+                create_preset_funcs_from_yaml,
+            )
+            from backend.services.preset_yaml_loader import load_yaml_presets
+
+            yaml_configs = load_yaml_presets()
+            for metric_name, dimensions in yaml_configs.items():
+                # Skip metrics that already have built-in presets
+                if metric_name in self._registry:
+                    continue
+                self._yaml_presets[metric_name] = create_preset_funcs_from_yaml(
+                    metric_name, dimensions
+                )
+            if self._yaml_presets:
+                logger.info(f"Loaded {len(self._yaml_presets)} YAML metric presets")
+        except Exception as e:
+            logger.warning(f"Failed to load YAML presets: {e}")
+
     def get_presets(self, metric_name: str) -> list[tuple[str, PresetFunc]]:
         """
         Get preset functions for a metric name.
 
         Returns list of (preset_suffix, preset_func) tuples.
-        Known metrics return registered presets.
-        Unknown metrics return a generic fallback.
+        Precedence: built-in > YAML > generic fallback.
         """
+        # Priority 1: Built-in presets
         if metric_name in self._registry:
             return self._registry[metric_name]
 
+        # Priority 2: YAML-generated presets
+        if metric_name in self._yaml_presets:
+            return self._yaml_presets[metric_name]
+
+        # Priority 3: Generic fallback
         if metric_name not in self._fallback_cache:
             self._fallback_cache[metric_name] = _make_generic_preset(metric_name)
 
         return [("_fallback", self._fallback_cache[metric_name])]
 
-    def normalize_node_name(
-        self,
-        node_name: str,
-        db: Session,
-        patient_id: str | None = None,
-    ) -> tuple[str, bool]:
-        """
-        Normalize a DrHyper entity node name to a canonical DB metric name.
-
-        Reuses NODE_TO_METRIC_MAPPING + ABSTRACT_NODE_PATTERNS + BM25.
-        Returns (normalized_name, is_abstract).
-        """
-        node_name_lower = node_name.lower().strip()
-
-        # Step 1: Direct mapping
-        if node_name_lower in NODE_TO_METRIC_MAPPING:
-            return NODE_TO_METRIC_MAPPING[node_name_lower], False
-
-        # Step 2: Abstract node patterns
-        for pattern in ABSTRACT_NODE_PATTERNS:
-            if re.match(pattern, node_name_lower, re.IGNORECASE):
-                return node_name, True
-
-        # Step 3: BM25 fuzzy matching
-        try:
-            extra_metrics = None
-            if db and patient_id:
-                metadata = MetricCRUD.get_metric_metadata(db, patient_id)
-                if metadata.get("available"):
-                    extra_metrics = metadata.get("unique_metrics", [])
-            if extra_metrics:
-                from backend.services.metric_bm25 import MetricBM25Index
-
-                bm25 = MetricBM25Index()
-                bm25.build(NODE_TO_METRIC_MAPPING, extra_metrics=extra_metrics)
-                results = bm25.search(node_name_lower, top_k=1, threshold=1.0)
-                if results:
-                    matched_name, score = results[0]
-                    logger.debug(
-                        f"BM25 matched '{node_name}' -> '{matched_name}' (score={score:.3f})"
-                    )
-                    return matched_name, False
-        except Exception as e:
-            logger.debug(f"Error during BM25 matching: {e}")
-
-        return node_name, False
-
-    def cache_preset(self, metric_name: str, preset_func: PresetFunc, suffix: str = "latest") -> None:
-        """Cache a newly generated preset function for a metric name."""
-        self._registry[metric_name] = [(suffix, preset_func)]
-        logger.info(f"Cached generated preset for metric: {metric_name}")
+    def reload_yaml_presets(self) -> None:
+        """Reload YAML presets from file (call when file changes)."""
+        self._yaml_presets.clear()
+        self._fallback_cache.clear()
+        self._load_yaml_presets()
+        logger.info("YAML presets reloaded")
 
     @staticmethod
     def build_preset_node_data(
@@ -337,142 +335,6 @@ def _make_generic_preset(metric_name: str) -> PresetFunc:
 
 
 # ---------------------------------------------------------------------------
-# Auto-generation for new metrics (LLM, one-time, cached)
-# ---------------------------------------------------------------------------
-
-
-def generate_preset_for_new_metric(
-    metric_name: str,
-    db: Session,
-    patient_id: str,
-    graph_model: Any,
-    _registry: "MetricPresetRegistry",
-) -> PresetFunc | None:
-    """
-    Use LLM to analyze DB schema for a new metric and generate a preset function.
-
-    Called ONCE per new metric type. Result is cached in the registry.
-
-    Returns a PresetFunc or None if generation fails.
-    """
-    try:
-        metadata = MetricCRUD.get_metric_metadata(db, patient_id, metric_name)
-    except Exception as e:
-        logger.warning(f"Cannot get metadata for new metric '{metric_name}': {e}")
-        return None
-
-    if not metadata.get("available"):
-        logger.debug(f"No records for new metric '{metric_name}', skipping generation")
-        return None
-
-    available_fields = metadata.get("available_fields", [])
-    has_components = "component_1_name" in available_fields
-    has_numeric = "value_numeric" in available_fields
-    has_string = "value_string" in available_fields
-
-    # If simple numeric/string metric, no LLM needed — use generic fallback
-    if not has_components:
-        logger.debug(f"New metric '{metric_name}' is simple (no components), using generic preset")
-        return None  # Caller will use _make_generic_preset
-
-    # Composite metric needs special handling — use LLM to generate code
-    logger.info(f"Generating LLM preset for composite metric: {metric_name}")
-
-    prompt = (
-        f"You are generating a Python function to extract the latest value for a health metric.\n\n"
-        f"Metric name: {metric_name}\n"
-        f"Available DB fields: {', '.join(available_fields)}\n"
-        f"Has numeric value: {has_numeric}\n"
-        f"Has string value: {has_string}\n"
-        f"Has components: {has_components}\n"
-        f"Record count: {metadata.get('record_count', 0)}\n\n"
-        f"The HealthMetricRecord has these attributes:\n"
-        f"- value_string: str or None\n"
-        f"- value_numeric: float or None\n"
-        f"- component_1_name, component_1_value: str, float or None\n"
-        f"- component_2_name, component_2_value: str, float or None\n"
-        f"- measured_at: datetime\n"
-        f"- unit: str or None\n\n"
-        f"Generate a Python function named `extract_value(record)` that:\n"
-        f"1. Takes a HealthMetricRecord object\n"
-        f"2. Returns the best string representation of the value, or None if no value\n"
-        f"3. For composite metrics, format as 'value1/value2' or similar\n\n"
-        f"Return ONLY the Python function code, no markdown blocks, no explanation."
-    )
-
-    try:
-        from langchain.schema import HumanMessage
-
-        response = graph_model.invoke([HumanMessage(content=prompt)])
-        code = response.content.strip()
-
-        # Extract code if wrapped in markdown
-        match = re.search(r"```(?:python)?\s*(.*?)\s*```", code, re.DOTALL)
-        if match:
-            code = match.group(1).strip()
-
-        # Validate by compiling
-        compile(code, "<preset_gen>", "exec")
-
-        # Test execution with actual record
-        test_record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
-        if test_record is None:
-            logger.warning(f"Cannot test preset for '{metric_name}': no records")
-            return None
-
-        exec_globals = {"record": test_record, "datetime": datetime}
-        exec(code, exec_globals)
-        extracted = exec_globals.get("extract_value")
-        if extracted and callable(extracted):
-            test_value = extracted(test_record)
-            if test_value is None:
-                logger.warning(f"Generated preset for '{metric_name}' returned None on test")
-                return None
-            logger.info(f"Generated preset for '{metric_name}' extracts: {test_value}")
-        else:
-            logger.warning(f"Generated code for '{metric_name}' missing extract_value function")
-            return None
-
-        # Create a closure that uses the generated code
-        def composite_preset(
-            db: Session,
-            pid: str,
-            mn: str,
-            parent_id: str,
-            _parent_name: str,
-        ) -> dict[str, Any] | None:
-            rec = MetricCRUD.get_latest_record(db, pid, mn)
-            if not rec:
-                return None
-
-            exec_ns = {"record": rec, "datetime": datetime}
-            exec(code, exec_ns)
-            fn = exec_ns.get("extract_value")
-            if fn is None:
-                return None
-            val = fn(rec)
-            if val is None:
-                return None
-
-            return MetricPresetRegistry.build_preset_node_data(
-                node_id=f"preset_{parent_id}_latest",
-                name=f"{mn} (latest)",
-                description=f"Latest {mn} measurement",
-                value=str(val),
-                metric_name=mn,
-                extracted_at=_extract_measured_at(rec),
-                parent_id=parent_id,
-            )
-
-        composite_preset.__name__ = f"generated_preset_{metric_name.replace(' ', '_')}"
-        return composite_preset
-
-    except Exception as e:
-        logger.error(f"Failed to generate preset for '{metric_name}': {e}")
-        return None
-
-
-# ---------------------------------------------------------------------------
 # Top-level injection function
 # ---------------------------------------------------------------------------
 
@@ -481,7 +343,7 @@ def inject_metric_presets(
     nodes: list[dict[str, Any]],
     patient_id: str,
     db: Session,
-    graph_model: Any = None,
+    _graph_model: Any = None,
 ) -> list[dict[str, Any]]:
     """
     Create metric preset nodes for all metric-type entities.
@@ -492,7 +354,7 @@ def inject_metric_presets(
         nodes: The original entity nodes from LLM attribute initialization.
         patient_id: Patient ID for DB queries.
         db: Database session.
-        graph_model: Optional LLM model for auto-generating new metric presets.
+        graph_model: Unused (kept for backward compatibility).
 
     Returns:
         List of preset node_data dicts to be added to both graphs.
@@ -501,7 +363,7 @@ def inject_metric_presets(
 
     registry = MetricPresetRegistry()
     preset_nodes: list[dict[str, Any]] = []
-    stats = {"created": 0, "abstract_skipped": 0, "no_data": 0, "error": 0}
+    stats = {"created": 0, "skipped": 0, "no_data": 0, "error": 0}
 
     for node in nodes:
         node_id = node.get("id", "")
@@ -512,31 +374,11 @@ def inject_metric_presets(
         if node_type != "metric":
             continue
 
-        # Normalize metric name
-        normalized_name, is_abstract = registry.normalize_node_name(node_name, db, patient_id)
-        if is_abstract:
-            logger.debug(f"Skipping abstract metric node: {node_name}")
-            stats["abstract_skipped"] += 1
-            continue
+        # Use node name directly as metric_name
+        metric_name = node_name
 
-        # Get preset functions
-        presets = registry.get_presets(normalized_name)
-
-        # Check if this is a generic fallback (unknown metric)
-        is_fallback = normalized_name not in registry._registry
-
-        if is_fallback and graph_model is not None:
-            # Try auto-generation for composite/unknown metrics
-            generated = generate_preset_for_new_metric(
-                metric_name=normalized_name,
-                db=db,
-                patient_id=patient_id,
-                graph_model=graph_model,
-                registry=registry,
-            )
-            if generated:
-                registry.cache_preset(normalized_name, generated)
-                presets = registry.get_presets(normalized_name)
+        # Get preset functions (3-tier: built-in > YAML > fallback)
+        presets = registry.get_presets(metric_name)
 
         # Execute preset functions
         for _suffix, preset_func in presets:
@@ -544,7 +386,7 @@ def inject_metric_presets(
                 preset_node_data = preset_func(
                     db=db,
                     patient_id=patient_id,
-                    metric_name=normalized_name,
+                    metric_name=metric_name,
                     parent_id=node_id,
                     parent_name=node_name,
                 )
@@ -552,18 +394,17 @@ def inject_metric_presets(
                     preset_nodes.append(preset_node_data)
                     stats["created"] += 1
                     logger.debug(
-                        f"Created preset {preset_node_data['id']} for {normalized_name}: "
+                        f"Created preset {preset_node_data['id']} for {metric_name}: "
                         f"value={preset_node_data['value'][:30]}, status={preset_node_data['status']}"
                     )
                 else:
                     stats["no_data"] += 1
             except Exception as e:
-                logger.warning(f"Error creating preset for {normalized_name} (parent={node_id}): {e}")
+                logger.warning(f"Error creating preset for {metric_name} (parent={node_id}): {e}")
                 stats["error"] += 1
 
     logger.info(
         f"Metric preset injection: {stats['created']} created, "
-        f"{stats['abstract_skipped']} abstract skipped, "
         f"{stats['no_data']} no data, {stats['error']} errors"
     )
 

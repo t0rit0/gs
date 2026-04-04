@@ -778,19 +778,6 @@ class MessageCRUD:
         return db.query(Message).filter(
             Message.conversation_id == conversation_id
         ).count()
-        """
-        Get all messages for a conversation (ordered by turn number)
-
-        Args:
-            db: Database session
-            conversation_id: Conversation UUID
-
-        Returns:
-            List of messages ordered by turn_number
-        """
-        return db.query(Message).filter(
-            Message.conversation_id == conversation_id
-        ).order_by(Message.turn_number).all()
 
     @staticmethod
     def delete(db: Session, message_id: int) -> bool:

@@ -139,7 +139,7 @@ async def get_next_diagnostic_question_node(state: Dict[str, Any]) -> Dict[str, 
                  })
 
         # Save EntityGraph state to database
-        entity_graph_manager.save_state(state["conversation_id"])
+        entity_graph_manager.save_state(state["conversation_id"], patient_id=state.get("patient_id", ""))
         logger.debug(f"[conv:{conversation_id[:8]}] EntityGraph state saved")
 
         elapsed = time.time() - start_time

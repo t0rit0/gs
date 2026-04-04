@@ -75,6 +75,7 @@ class PatientContextBuilder:
         self._add_text_record(patient_text_records, "medications", patient.medications)
         self._add_text_record(patient_text_records, "family_history", patient.family_history)
         self._add_text_record(patient_text_records, "health_metrics", patient.health_metrics)
+        self._add_text_record(patient_text_records, "symptoms", patient.symptoms)
 
         # Load approved historical reports
         self._add_historical_reports(db, patient_id, patient_text_records)

@@ -143,7 +143,7 @@ async def update_graph_tool_node(state: MainAgentState) -> Dict[str, Any]:
                  })
 
         # Save EntityGraph state to database after update
-        entity_graph_manager.save_state(state["conversation_id"])
+        entity_graph_manager.save_state(state["conversation_id"], patient_id=state["patient_id"])
         logger.debug(f"[conv:{conversation_id[:8]}] EntityGraph state saved to database")
 
         # Clear workflow state after use

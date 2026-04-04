@@ -1107,6 +1107,18 @@ def create_metric_record(
             component_2_name=record.component_2_name,
             component_2_value=record.component_2_value
         )
+
+        # Trigger background preset generation for new/custom metrics
+        try:
+            from backend.services.preset_generation_service import (
+                get_preset_generation_service,
+            )
+            get_preset_generation_service().trigger_generation(
+                patient_id=patient_id, metric_name=record.metric_name
+            )
+        except Exception:
+            pass  # Non-fatal — background generation failure should not block the response
+
         return new_record
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

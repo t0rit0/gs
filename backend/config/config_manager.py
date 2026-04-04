@@ -54,11 +54,11 @@ class ConfigManager:
         Args:
             config_path: Path to YAML configuration file.
                         If None, looks for CONFIG_PATH environment variable,
-                        then defaults to config.yaml in current directory.
+                        then defaults to config/config.yaml in project root.
         """
         # Determine config file path
         if config_path is None:
-            config_path = os.getenv("CONFIG_PATH", "config.yaml")
+            config_path = os.getenv("CONFIG_PATH", "config/config.yaml")
 
         self.config_path = Path(config_path)
         self._config_data: dict[str, Any] = {}
