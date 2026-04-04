@@ -415,14 +415,39 @@ class EntityGraphManager:
             "patient_text_records": patient_context.patient_text_records
         }
 
-        # Initialize EntityGraph with patient context
-        entity_graph.init(save=False, patient_context=patient_context_dict)
+        # Initialize EntityGraph with patient context AND metric presets
+        with SessionLocal() as db:
+            entity_graph.init(
+                save=False,
+                patient_context=patient_context_dict,
+                patient_id=patient_id,
+                db_session=db,
+            )
 
-        # Apply UpdateAgent to refresh metric and symptom nodes from database
-        await self._apply_updates_to_graph(entity_graph, patient_id, conversation_id)
+        # Apply time decay to non-preset nodes (lightweight, no LLM)
+        try:
+            for node_id in list(entity_graph.entity_graph.nodes()):
+                node_data = entity_graph.entity_graph.nodes[node_id]
+                if node_data.get("source") == "preset":
+                    continue  # Presets already have temporal attributes
+                extracted_at = node_data.get("extracted_at")
+                if extracted_at:
+                    attrs = entity_graph.temporal_calculator.update_node_attributes(
+                        extracted_at=extracted_at,
+                        original_confidential_level=node_data.get("original_confidential_level", 0.5),
+                    )
+                    for key in ["temporal_confidence", "uncertainty", "freshness"]:
+                        if key in attrs:
+                            node_data[key] = attrs[key]
+        except Exception as e:
+            logger.warning(f"Time decay application failed (non-fatal): {e}")
 
         node_count = entity_graph.entity_graph.number_of_nodes()
-        logger.info(f"EntityGraph created and initialized for: {conversation_id} with {node_count} nodes")
+        preset_count = sum(1 for _, d in entity_graph.entity_graph.nodes(data=True) if d.get("source") == "preset")
+        logger.info(
+            f"EntityGraph created for: {conversation_id} with {node_count} nodes "
+            f"({preset_count} preset nodes)"
+        )
 
         return entity_graph
 
@@ -483,30 +508,39 @@ class EntityGraphManager:
             "patient_text_records": patient_context.patient_text_records
         }
 
-        # Initialize EntityGraph with patient context
-        entity_graph.init(save=False, patient_context=patient_context_dict)
-
-        # Apply UpdateAgent (sync, sequential)
-        from backend.services.update_agent import UpdateAgent
-        try:
-            update_agent = UpdateAgent(SessionLocal)
-            stats = update_agent.update_all_nodes(entity_graph, patient_id)
-            logger.info(
-                f"[conv:{conversation_id[:8]}] UpdateAgent complete: "
-                f"{stats['metric_updated']} metrics, "
-                f"{stats['symptom_updated']} symptoms, "
-                f"{stats['time_decay_applied']} time decay"
+        # Initialize EntityGraph with patient context AND metric presets
+        with SessionLocal() as db:
+            entity_graph.init(
+                save=False,
+                patient_context=patient_context_dict,
+                patient_id=patient_id,
+                db_session=db,
             )
+
+        # Apply time decay to non-preset nodes (lightweight, no LLM)
+        try:
+            for node_id in list(entity_graph.entity_graph.nodes()):
+                node_data = entity_graph.entity_graph.nodes[node_id]
+                if node_data.get("source") == "preset":
+                    continue
+                extracted_at = node_data.get("extracted_at")
+                if extracted_at:
+                    attrs = entity_graph.temporal_calculator.update_node_attributes(
+                        extracted_at=extracted_at,
+                        original_confidential_level=node_data.get("original_confidential_level", 0.5),
+                    )
+                    for key in ["temporal_confidence", "uncertainty", "freshness"]:
+                        if key in attrs:
+                            node_data[key] = attrs[key]
         except Exception as e:
-            logger.error(f"[conv:{conversation_id[:8]}] Error applying UpdateAgent: {e}")
-            try:
-                decay_executor = TimeDecayExecutor()
-                decay_executor.apply_decay_to_all_nodes(entity_graph)
-            except Exception:
-                pass
+            logger.warning(f"Time decay application failed (non-fatal): {e}")
 
         node_count = entity_graph.entity_graph.number_of_nodes()
-        logger.info(f"EntityGraph created and initialized for: {conversation_id} with {node_count} nodes")
+        preset_count = sum(1 for _, d in entity_graph.entity_graph.nodes(data=True) if d.get("source") == "preset")
+        logger.info(
+            f"EntityGraph created for: {conversation_id} with {node_count} nodes "
+            f"({preset_count} preset nodes)"
+        )
 
         return entity_graph
 

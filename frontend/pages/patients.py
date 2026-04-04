@@ -157,7 +157,7 @@ def patient_management_page():
                                 help="长期管理 / Long-term Management",
                                 use_container_width=True
                             ):
-                                st.session_state.selected_patient = patient
+                                st.session_state.viewing_patient = patient
                                 st.session_state.current_page = "long_term"
                                 st.rerun()
 

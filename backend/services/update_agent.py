@@ -12,15 +12,12 @@ Usage:
 """
 
 import asyncio
-import logging
-from typing import Dict, Any, Optional, List, Tuple, Callable
+from collections.abc import Callable
+
 from sqlalchemy.orm import Session
 
 from backend.config.config_manager import get_config
 from backend.services.update_agents.base import BaseUpdateAgent
-from backend.services.update_agents.metric_handler import MetricUpdateHandler
-from backend.services.update_agents.symptom_handler import SymptomUpdateHandler
-from backend.services.update_agents.time_decay_handler import TimeDecayUpdateHandler
 from backend.services.update_agents.registry import HandlerRegistry
 from drhyper.utils.logging import get_logger
 
@@ -35,21 +32,21 @@ class UpdateAgent:
     Public API is identical to the original UpdateAgent.
     """
 
-    def __init__(self, session_factory: Callable[[], Session], config_path: Optional[str] = None):
+    def __init__(self, session_factory: Callable[[], Session], config_path: str | None = None):
         self.db = None
         self.config = get_config(config_path)
         self._registry = HandlerRegistry()
-        self._handlers: List[BaseUpdateAgent] = self._registry.create_handlers(
+        self._handlers: list[BaseUpdateAgent] = self._registry.create_handlers(
             session_factory, config_path
         )
-        self._current_patient_id: Optional[str] = None
+        self._current_patient_id: str | None = None
         logger.info(f"UpdateAgent facade initialized with {len(self._handlers)} handlers")
 
     def update_all_nodes(
         self,
         entity_graph,
         patient_id: str,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """
         Update all nodes in EntityGraph.
 
@@ -68,6 +65,11 @@ class UpdateAgent:
         logger.info(f"[SYNC] Starting update for {entity_graph.entity_graph.number_of_nodes()} nodes")
 
         for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
+            # Skip preset nodes — they already have DB values from init
+            if node_data.get("source") == "preset":
+                stats["time_decay_applied"] += 1
+                continue
+
             handler, handler_name = self._registry.find_handler(node_data, self._handlers)
 
             if handler:
@@ -96,7 +98,7 @@ class UpdateAgent:
         entity_graph,
         patient_id: str,
         max_concurrency: int = 5,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """
         Update all nodes in EntityGraph using async parallel execution.
 
@@ -116,6 +118,10 @@ class UpdateAgent:
         # Pre-classify all nodes
         node_info = []
         for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
+            # Skip preset nodes — they already have DB values from init
+            if node_data.get("source") == "preset":
+                continue
+
             handler, handler_name = self._registry.find_handler(node_data, self._handlers)
             node_info.append((node_id, node_data, handler, handler_name))
 
@@ -211,7 +217,7 @@ class UpdateAgent:
             return decay_handler.update_node(entity_graph, node_id, "system", node_data)
         return False
 
-    def _find_handler_by_name(self, name: str) -> Optional[BaseUpdateAgent]:
+    def _find_handler_by_name(self, name: str) -> BaseUpdateAgent | None:
         """Find handler by name."""
         for handler in self._handlers:
             if handler.handler_name == name:

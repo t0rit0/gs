@@ -119,10 +119,14 @@ class MetricUpdateHandler(BaseUpdateAgent):
         node_data: dict[str, Any],
         patient_id: str,
     ) -> str:
-        """Format prompt with node info and database metadata."""
+        """Format prompt with node info, database metadata, and metric-specific examples."""
         normalized = node_data.get("_normalized_metric_name", node_data.get("name", ""))
         metric_metadata = MetricCRUD.get_metric_metadata(self.db, patient_id, normalized)
         metadata_text = self._format_metadata_for_prompt(metric_metadata)
+
+        # Inject metric-specific example code for better few-shot guidance
+        from backend.services.update_agents.code_examples import get_metric_example
+        example_code = get_metric_example(normalized)
 
         template = self._load_template("metric")
         return template.format(
@@ -131,6 +135,7 @@ class MetricUpdateHandler(BaseUpdateAgent):
             metric_name=normalized,
             current_value=node_data.get("value", ""),
             metric_metadata=metadata_text,
+            example_code=example_code,
         )
 
     def get_exec_globals(
