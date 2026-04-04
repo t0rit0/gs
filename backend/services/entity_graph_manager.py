@@ -22,7 +22,6 @@ from drhyper.utils.llm_loader import load_chat_model
 from drhyper.config.settings import ConfigManager as DrHyperConfig
 from backend.config.config_manager import get_config
 from backend.services.symptom_extractor import SymptomExtractorFactory
-from backend.services.time_decay_executor import TimeDecayExecutor
 
 logger = logging.getLogger(__name__)
 
@@ -261,54 +260,6 @@ class EntityGraphManager:
 
         logger.info(f"Updated patient {patient_id} with {len(new_symptoms)} symptoms")
 
-    async def _apply_updates_to_graph(
-        self,
-        entity_graph,
-        patient_id: str,
-        conversation_id: str
-    ) -> None:
-        """
-        Apply UpdateAgent updates to EntityGraph nodes using parallel async execution.
-
-        This method:
-        1. Uses UpdateAgent to update metric nodes from database
-        2. Updates symptom nodes from patient.symptoms
-        3. Applies time decay to all nodes
-
-        Args:
-            entity_graph: EntityGraph instance
-            patient_id: Patient identifier
-            conversation_id: Conversation identifier (for logging)
-        """
-        try:
-            logger.info(f"[conv:{conversation_id[:8]}] Applying UpdateAgent updates to EntityGraph")
-
-            # Import UpdateAgent here to avoid circular imports
-            from backend.services.update_agent import UpdateAgent
-
-            # Create UpdateAgent with session factory for thread-safe parallel execution
-            update_agent = UpdateAgent(SessionLocal)
-
-            # Update all nodes in parallel
-            stats = await update_agent.update_all_nodes_async(entity_graph, patient_id)
-
-            logger.info(
-                f"[conv:{conversation_id[:8]}] UpdateAgent complete: "
-                f"{stats['metric_updated']} metrics updated, "
-                f"{stats['symptom_updated']} symptoms updated, "
-                f"{stats['time_decay_applied']} nodes with time decay applied"
-            )
-
-        except Exception as e:
-            logger.error(f"[conv:{conversation_id[:8]}] Error applying UpdateAgent updates: {e}")
-            # Apply time decay even if UpdateAgent fails
-            try:
-                decay_executor = TimeDecayExecutor()
-                decay_executor.apply_decay_to_all_nodes(entity_graph)
-                logger.info(f"[conv:{conversation_id[:8]}] Time decay applied (UpdateAgent failed)")
-            except Exception as decay_error:
-                logger.error(f"[conv:{conversation_id[:8]}] Error applying time decay: {decay_error}")
-
     def invalidate(self, conversation_id: str) -> None:
         """
         Remove EntityGraph from cache (e.g., when conversation ends)
@@ -424,24 +375,6 @@ class EntityGraphManager:
                 db_session=db,
             )
 
-        # Apply time decay to non-preset nodes (lightweight, no LLM)
-        try:
-            for node_id in list(entity_graph.entity_graph.nodes()):
-                node_data = entity_graph.entity_graph.nodes[node_id]
-                if node_data.get("source") == "preset":
-                    continue  # Presets already have temporal attributes
-                extracted_at = node_data.get("extracted_at")
-                if extracted_at:
-                    attrs = entity_graph.temporal_calculator.update_node_attributes(
-                        extracted_at=extracted_at,
-                        original_confidential_level=node_data.get("original_confidential_level", 0.5),
-                    )
-                    for key in ["temporal_confidence", "uncertainty", "freshness"]:
-                        if key in attrs:
-                            node_data[key] = attrs[key]
-        except Exception as e:
-            logger.warning(f"Time decay application failed (non-fatal): {e}")
-
         node_count = entity_graph.entity_graph.number_of_nodes()
         preset_count = sum(1 for _, d in entity_graph.entity_graph.nodes(data=True) if d.get("source") == "preset")
         logger.info(
@@ -516,24 +449,6 @@ class EntityGraphManager:
                 patient_id=patient_id,
                 db_session=db,
             )
-
-        # Apply time decay to non-preset nodes (lightweight, no LLM)
-        try:
-            for node_id in list(entity_graph.entity_graph.nodes()):
-                node_data = entity_graph.entity_graph.nodes[node_id]
-                if node_data.get("source") == "preset":
-                    continue
-                extracted_at = node_data.get("extracted_at")
-                if extracted_at:
-                    attrs = entity_graph.temporal_calculator.update_node_attributes(
-                        extracted_at=extracted_at,
-                        original_confidential_level=node_data.get("original_confidential_level", 0.5),
-                    )
-                    for key in ["temporal_confidence", "uncertainty", "freshness"]:
-                        if key in attrs:
-                            node_data[key] = attrs[key]
-        except Exception as e:
-            logger.warning(f"Time decay application failed (non-fatal): {e}")
 
         node_count = entity_graph.entity_graph.number_of_nodes()
         preset_count = sum(1 for _, d in entity_graph.entity_graph.nodes(data=True) if d.get("source") == "preset")
@@ -696,53 +611,10 @@ class EntityGraphManager:
         entity_graph.prev_node = state_dict.get("prev_node")
         entity_graph.language = state_dict.get("language", "English")
 
-        # Recalculate temporal decay for all nodes
-        self._recalculate_temporal_decay(entity_graph)
-
         logger.info(f"EntityGraph deserialized from database state with {entity_graph.entity_graph.number_of_nodes()} nodes")
 
         return entity_graph
 
-    def _recalculate_temporal_decay(self, entity_graph: EntityGraph) -> None:
-        """
-        Recalculate temporal decay for all nodes after deserialization.
-
-        This ensures that freshness and temporal_confidence are up-to-date
-        based on the current time, not the time of serialization.
-
-        Args:
-            entity_graph: EntityGraph instance to update
-        """
-        updated_count = 0
-        for node_id in entity_graph.entity_graph.nodes():
-            node_data = entity_graph.entity_graph.nodes[node_id]
-            extracted_at = node_data.get("extracted_at")
-            original_conf = node_data.get("original_confidential_level", 0.5)
-
-            if extracted_at:
-                # Recalculate temporal decay
-                updated_attrs = entity_graph.temporal_calculator.update_node_attributes(
-                    extracted_at=extracted_at,
-                    original_confidential_level=original_conf
-                )
-                # Update only temporal-related attributes
-                for key in ["temporal_confidence", "uncertainty", "freshness"]:
-                    if key in updated_attrs:
-                        node_data[key] = updated_attrs[key]
-
-                # Update status based on new temporal_confidence
-                temporal_conf = updated_attrs.get("temporal_confidence", node_data.get("temporal_confidence", 0.5))
-                if temporal_conf >= 0.7:
-                    node_data["status"] = 2
-                elif temporal_conf >= 0.4:
-                    node_data["status"] = 1
-                else:
-                    node_data["status"] = 0
-
-                updated_count += 1
-
-        if updated_count > 0:
-            logger.info(f"Recalculated temporal decay for {updated_count} nodes")
 
 
 # Singleton instance

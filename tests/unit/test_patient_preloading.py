@@ -245,44 +245,7 @@ class TestPatientDataIntegration:
         # Check that preloaded nodes have proper attributes
         for node_id, node_data in graph.entity_graph.nodes(data=True):
             if node_data.get("source") == "patient_record":
-                assert "temporal_confidence" in node_data, "Preloaded nodes should have temporal_confidence"
-                assert node_data["temporal_confidence"] >= 0.7, "Patient record data should have high confidence"
                 assert node_data["status"] == 2, "Preloaded historical data should be marked as accomplished"
-
-    def test_preloaded_nodes_have_correct_temporal_attributes(self):
-        """
-        Test that preloaded nodes have proper temporal attributes
-
-        Expected: Preloaded nodes should have recorded_at timestamps and proper freshness
-        """
-        from drhyper.core.patient_loader import PatientDataExtractor
-        from datetime import datetime, timedelta
-
-        patient_data = {
-            "name": "时间测试患者",
-            "medical_history": [
-                {
-                    "condition": "高血压",
-                    "diagnosis_date": "2023-01-15T00:00:00",
-                    "status": "chronic"
-                }
-            ]
-        }
-
-        extractor = PatientDataExtractor()
-        nodes = extractor.extract_patient_data(patient_data, target="高血压诊断")
-
-        # Check temporal attributes on nodes
-        for node in nodes:
-            if node.get("source") == "patient_record":
-                assert "extracted_at" in node, "Preloaded nodes should have extracted_at timestamp"
-                assert "last_updated_at" in node, "Preloaded nodes should have last_updated_at"
-                assert "original_confidential_level" in node, "Preloaded nodes should track original confidence"
-                assert "freshness" in node, "Preloaded nodes should have freshness score"
-
-                # Freshness should be based on data age
-                # For very old records, freshness might be lower
-                assert 0 <= node["freshness"] <= 1, "Freshness should be between 0 and 1"
 
     def test_preload_handles_empty_patient_data(self):
         """

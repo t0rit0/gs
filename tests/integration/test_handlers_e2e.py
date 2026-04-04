@@ -4,7 +4,6 @@ Integration Tests for Update Handlers - End to End with Real LLM API
 Tests the complete update workflow for each handler:
 - MetricUpdateHandler: LLM generates code -> exec -> graph updated
 - SymptomUpdateHandler: LLM generates code -> exec -> graph updated
-- TimeDecayUpdateHandler: LLM generates decay code -> exec -> confidence updated
 
 Requires valid LLM API configuration in config.yaml.
 Uses real database (test data is created and cleaned up per test).
@@ -19,7 +18,6 @@ from unittest.mock import Mock
 
 from backend.services.update_agents.metric_handler import MetricUpdateHandler
 from backend.services.update_agents.symptom_handler import SymptomUpdateHandler
-from backend.services.update_agents.time_decay_handler import TimeDecayUpdateHandler
 from backend.services.metric_crud import MetricCRUD
 from backend.database.crud import patient_crud
 from backend.database.schemas import PatientCreate
@@ -288,140 +286,17 @@ class TestSymptomUpdateHandlerE2E:
 
 
 # ============================================
-# TimeDecayUpdateHandler E2E Tests
-# ============================================
-
-@pytest.mark.integration
-@pytest.mark.slow
-class TestTimeDecayUpdateHandlerE2E:
-    """End-to-end tests for TimeDecayUpdateHandler with real LLM"""
-
-    def test_vital_signs_decay_3_day_half_life(self, db_session, entity_graph):
-        """
-        BP node from 6 days ago: confidence should decay to ~0.25 (2 half-lives).
-        """
-        old_date = datetime.now() - timedelta(days=6)
-        entity_graph.entity_graph.add_node(
-            "bp_old",
-            name="Blood Pressure",
-            confidence=1.0,
-            last_updated=old_date,
-        )
-
-        handler = TimeDecayUpdateHandler(db_session)
-        node_data = entity_graph.entity_graph.nodes["bp_old"]
-        success = handler.update_node(
-            entity_graph, "bp_old", "test_patient", node_data
-        )
-
-        assert success is True
-        new_conf = entity_graph.entity_graph.nodes["bp_old"]["confidence"]
-        # 6 days / 3-day half-life = 0.5^2 = 0.25
-        assert abs(new_conf - 0.25) < 0.1
-
-    def test_lab_metabolism_decay_30_day_half_life(self, db_session, entity_graph):
-        """
-        Glucose node from 30 days ago: confidence should decay to ~0.5 (1 half-life).
-        """
-        old_date = datetime.now() - timedelta(days=30)
-        entity_graph.entity_graph.add_node(
-            "glucose_old",
-            name="Blood Glucose",
-            confidence=1.0,
-            last_updated=old_date,
-        )
-
-        handler = TimeDecayUpdateHandler(db_session)
-        node_data = entity_graph.entity_graph.nodes["glucose_old"]
-        success = handler.update_node(
-            entity_graph, "glucose_old", "test_patient", node_data
-        )
-
-        assert success is True
-        new_conf = entity_graph.entity_graph.nodes["glucose_old"]["confidence"]
-        # 30 days / 30-day half-life = 0.5
-        assert abs(new_conf - 0.5) < 0.15
-
-    def test_symptom_step_decay(self, db_session, entity_graph):
-        """
-        Symptom node from 14 days ago: step decay 0.8^2 = 0.64.
-        """
-        old_date = datetime.now() - timedelta(days=14)
-        entity_graph.entity_graph.add_node(
-            "symptom_old",
-            name="头痛",
-            confidence=1.0,
-            last_updated=old_date,
-        )
-
-        handler = TimeDecayUpdateHandler(db_session)
-        node_data = entity_graph.entity_graph.nodes["symptom_old"]
-        success = handler.update_node(
-            entity_graph, "symptom_old", "test_patient", node_data
-        )
-
-        assert success is True
-        new_conf = entity_graph.entity_graph.nodes["symptom_old"]["confidence"]
-        # 2 weeks * 0.8^2 = 0.64
-        assert abs(new_conf - 0.64) < 0.15
-
-    def test_confidence_floor(self, db_session, entity_graph):
-        """
-        Very old node (1 year): confidence should be floored at 0.1.
-        """
-        old_date = datetime.now() - timedelta(days=365)
-        entity_graph.entity_graph.add_node(
-            "ancient_node",
-            name="Old Data",
-            confidence=1.0,
-            last_updated=old_date,
-        )
-
-        handler = TimeDecayUpdateHandler(db_session)
-        node_data = entity_graph.entity_graph.nodes["ancient_node"]
-        success = handler.update_node(
-            entity_graph, "ancient_node", "test_patient", node_data
-        )
-
-        assert success is True
-        new_conf = entity_graph.entity_graph.nodes["ancient_node"]["confidence"]
-        assert new_conf >= 0.1
-        assert new_conf <= 0.15  # Should be very close to floor
-
-    def test_skip_node_without_timestamp(self, db_session, entity_graph):
-        """
-        Node without timestamp should be skipped (no decay possible).
-        """
-        entity_graph.entity_graph.add_node(
-            "no_timestamp",
-            name="No Timestamp Node",
-            confidence=0.8,
-        )
-
-        handler = TimeDecayUpdateHandler(db_session)
-        node_data = entity_graph.entity_graph.nodes["no_timestamp"]
-        success = handler.update_node(
-            entity_graph, "no_timestamp", "test_patient", node_data
-        )
-
-        # Skipped, not failed
-        assert success is True
-        # Confidence should remain unchanged
-        assert entity_graph.entity_graph.nodes["no_timestamp"]["confidence"] == 0.8
-
-
-# ============================================
 # Mixed Node Type E2E Test
 # ============================================
 
 @pytest.mark.integration
 @pytest.mark.slow
 class TestMixedNodesE2E:
-    """Test all three handlers together with mixed node types"""
+    """Test both handlers together with mixed node types"""
 
     def test_all_handlers_update_correctly(self, db_session, patient_with_data, entity_graph):
         """
-        Graph with metric, symptom, and demographic nodes.
+        Graph with metric and symptom nodes.
         All should be updated correctly via their respective handlers.
         """
         old_date = datetime.now() - timedelta(days=7)
@@ -445,15 +320,6 @@ class TestMixedNodesE2E:
             confidence=1.0,
         )
 
-        # Demographic node (time decay only)
-        entity_graph.entity_graph.add_node(
-            "demo_age",
-            name="年龄",
-            value="55",
-            confidence=1.0,
-            last_updated=old_date,
-        )
-
         # Test handlers individually
         bp_handler = MetricUpdateHandler(db_session)
         bp_data = entity_graph.entity_graph.nodes["metric_bp"]
@@ -470,13 +336,3 @@ class TestMixedNodesE2E:
         )
         assert symptom_success is True
         assert entity_graph.entity_graph.nodes["symptom_headache"]["status"] == 2
-
-        decay_handler = TimeDecayUpdateHandler(db_session)
-        demo_data = entity_graph.entity_graph.nodes["demo_age"]
-        decay_success = decay_handler.update_node(
-            entity_graph, "demo_age", "test_patient", demo_data
-        )
-        assert decay_success is True
-        demo_conf = entity_graph.entity_graph.nodes["demo_age"]["confidence"]
-        assert demo_conf < 1.0  # Should have decayed
-        assert demo_conf >= 0.1  # But not below floor

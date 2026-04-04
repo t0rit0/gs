@@ -4,9 +4,6 @@ Unit Tests for Update Agent
 Tests for:
 - NodeTypeMatcher: Node type classification
 
-TimeDecayExecutor tests have been moved to tests/unit/test_time_decay_handler.py
-(now testing TimeDecayUpdateHandler with LLM-based decay).
-
 Run with: uv run pytest tests/unit/test_update_agent.py -v
 """
 

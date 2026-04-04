@@ -16,7 +16,6 @@ from unittest.mock import Mock
 from backend.services.update_agent import UpdateAgent
 from backend.services.update_agents.metric_handler import MetricUpdateHandler
 from backend.services.update_agents.symptom_handler import SymptomUpdateHandler
-from backend.services.update_agents.time_decay_handler import TimeDecayUpdateHandler
 from backend.services.node_type_matcher import NodeTypeMatcher
 from backend.services.metric_crud import MetricCRUD
 from backend.database.crud import patient_crud
@@ -186,7 +185,6 @@ class TestUpdateAgentWithRealLLM:
 
         assert stats["metric_updated"] >= 1
         assert stats["symptom_updated"] >= 1
-        assert stats["time_decay_applied"] >= 3
 
         assert "145" in str(entity_graph.entity_graph.nodes["metric_bp"]["value"])
         assert entity_graph.entity_graph.nodes["symptom_headache"]["status"] == 2

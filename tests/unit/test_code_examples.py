@@ -79,10 +79,6 @@ class TestGetMetricExample:
         """Glucose example must use value_string as primary field."""
         assert "value_string" in GLUCOSE_EXAMPLE
 
-    def test_hba1c_example_has_90_day_freshness(self):
-        """HbA1c example must allow 90-day freshness (quarterly measurement)."""
-        assert "90" in HBA1C_EXAMPLE
-
     def test_heart_rate_example_covers_today_query(self):
         """Heart Rate example must include a today-query variant."""
         assert "today_start" in HEART_RATE_EXAMPLE or "replace(hour=0" in HEART_RATE_EXAMPLE

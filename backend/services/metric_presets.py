@@ -23,14 +23,13 @@ from backend.services.update_agents.metric_handler import (
     ABSTRACT_NODE_PATTERNS,
     NODE_TO_METRIC_MAPPING,
 )
-from drhyper.core.temporal_decay import TemporalDecayCalculator
 from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 # --- Preset function signature ---
 PresetFunc = Callable[
-    [Session, str, str, str, str, TemporalDecayCalculator],
+    [Session, str, str, str, str],
     dict[str, Any] | None,
 ]
 
@@ -146,15 +145,10 @@ class MetricPresetRegistry:
         name: str,
         description: str,
         value: str,
-        status: int,
         metric_name: str = "",
         extracted_at: datetime | None = None,
         parent_id: str = "",
         weight: float = 1.0,
-        original_confidential_level: float = 0.8,
-        temporal_confidence: float = 0.8,
-        freshness: float = 1.0,
-        uncertainty: float = 0.2,
         **extra_fields: Any,
     ) -> dict[str, Any]:
         """
@@ -170,17 +164,14 @@ class MetricPresetRegistry:
             "description": description,
             "value": value,
             "weight": weight,
-            "uncertainty": uncertainty,
-            "confidential_level": temporal_confidence,
-            "status": status,
+            "uncertainty": 0.3,
+            "confidential_level": 0.7,
+            "status": 2,
             "hit": 0,
             "community": 0,
             "extracted_at": now,
             "last_updated_at": now,
             "source": "preset",
-            "original_confidential_level": original_confidential_level,
-            "temporal_confidence": temporal_confidence,
-            "freshness": freshness,
             "type": "health_metric",
             "metric_name": metric_name,
             "parent_entity_id": parent_id,
@@ -200,32 +191,12 @@ def _extract_measured_at(record: Any) -> datetime:
     return datetime.fromisoformat(record.measured_at)
 
 
-def _compute_temporal_attrs(
-    record: Any,
-    temporal_calculator: TemporalDecayCalculator,
-    _stale_days: int = 30,
-) -> tuple[float, float, float, int, float]:
-    """
-    Compute temporal attributes for a metric record.
-
-    Returns (freshness, original_conf, temporal_conf, status, uncertainty).
-    """
-    measured_at = _extract_measured_at(record)
-    freshness = temporal_calculator.calculate_freshness(measured_at)
-    original_conf = 0.8 if freshness >= 0.7 else 0.6
-    temporal_conf = original_conf * freshness
-    status = 2 if temporal_conf >= 0.7 else 1
-    uncertainty = 1.0 - temporal_conf
-    return freshness, original_conf, temporal_conf, status, uncertainty
-
-
 def _single_value_latest(
     db: Session,
     patient_id: str,
     metric_name: str,
     parent_id: str,
     _parent_name: str,
-    temporal_calculator: TemporalDecayCalculator,
 ) -> dict[str, Any] | None:
     """Generic single-value latest preset. Works for most lab/vital metrics."""
     record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
@@ -241,9 +212,6 @@ def _single_value_latest(
     else:
         return None
 
-    freshness, original_conf, temporal_conf, status, uncertainty = _compute_temporal_attrs(
-        record, temporal_calculator
-    )
     measured_at = _extract_measured_at(record)
 
     return MetricPresetRegistry.build_preset_node_data(
@@ -251,15 +219,9 @@ def _single_value_latest(
         name=f"{metric_name} (latest)",
         description=f"Latest {metric_name} measurement for patient",
         value=value,
-        status=status,
         metric_name=metric_name,
         extracted_at=measured_at,
         parent_id=parent_id,
-        weight=1.0,
-        original_confidential_level=original_conf,
-        temporal_confidence=temporal_conf,
-        freshness=freshness,
-        uncertainty=uncertainty,
     )
 
 
@@ -269,7 +231,6 @@ def _bp_latest(
     metric_name: str,
     parent_id: str,
     _parent_name: str,
-    temporal_calculator: TemporalDecayCalculator,
 ) -> dict[str, Any] | None:
     """Blood Pressure latest preset. Handles composite values."""
     record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
@@ -285,9 +246,6 @@ def _bp_latest(
     else:
         return None
 
-    freshness, original_conf, temporal_conf, status, uncertainty = _compute_temporal_attrs(
-        record, temporal_calculator
-    )
     measured_at = _extract_measured_at(record)
 
     return MetricPresetRegistry.build_preset_node_data(
@@ -295,15 +253,9 @@ def _bp_latest(
         name=f"{metric_name} (latest)",
         description=f"Latest {metric_name} reading",
         value=value,
-        status=status,
         metric_name=metric_name,
         extracted_at=measured_at,
         parent_id=parent_id,
-        weight=1.0,
-        original_confidential_level=original_conf,
-        temporal_confidence=temporal_conf,
-        freshness=freshness,
-        uncertainty=uncertainty,
     )
 
 
@@ -313,13 +265,12 @@ def _systolic_latest(
     _metric_name: str,
     parent_id: str,
     parent_name: str,
-    temporal_calculator: TemporalDecayCalculator,
 ) -> dict[str, Any] | None:
     """Systolic BP — try specific metric first, fall back to BP composite."""
-    result = _single_value_latest(db, patient_id, "Systolic BP", parent_id, parent_name, temporal_calculator)
+    result = _single_value_latest(db, patient_id, "Systolic BP", parent_id, parent_name)
     if result is not None:
         return result
-    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name, temporal_calculator)
+    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name)
 
 
 def _diastolic_latest(
@@ -328,13 +279,12 @@ def _diastolic_latest(
     _metric_name: str,
     parent_id: str,
     parent_name: str,
-    temporal_calculator: TemporalDecayCalculator,
 ) -> dict[str, Any] | None:
     """Diastolic BP — try specific metric first, fall back to BP composite."""
-    result = _single_value_latest(db, patient_id, "Diastolic BP", parent_id, parent_name, temporal_calculator)
+    result = _single_value_latest(db, patient_id, "Diastolic BP", parent_id, parent_name)
     if result is not None:
         return result
-    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name, temporal_calculator)
+    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name)
 
 
 def _quarterly_latest(
@@ -343,7 +293,6 @@ def _quarterly_latest(
     metric_name: str,
     parent_id: str,
     _parent_name: str,
-    temporal_calculator: TemporalDecayCalculator,
 ) -> dict[str, Any] | None:
     """Quarterly metrics (HbA1c) — 90-day stale threshold."""
     record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
@@ -359,26 +308,15 @@ def _quarterly_latest(
         return None
 
     measured_at = _extract_measured_at(record)
-    freshness = temporal_calculator.calculate_freshness(measured_at)
-    original_conf = 0.8 if freshness >= 0.6 else 0.6
-    temporal_conf = original_conf * freshness
-    status = 2 if temporal_conf >= 0.6 else 1
-    uncertainty = 1.0 - temporal_conf
 
     return MetricPresetRegistry.build_preset_node_data(
         node_id=f"preset_{parent_id}_latest",
         name=f"{metric_name} (latest)",
         description=f"Latest {metric_name} result",
         value=value,
-        status=status,
         metric_name=metric_name,
         extracted_at=measured_at,
         parent_id=parent_id,
-        weight=1.0,
-        original_confidential_level=original_conf,
-        temporal_confidence=temporal_conf,
-        freshness=freshness,
-        uncertainty=uncertainty,
     )
 
 
@@ -391,9 +329,8 @@ def _make_generic_preset(metric_name: str) -> PresetFunc:
         _metric_name: str,
         parent_id: str,
         parent_name: str,
-        temporal_calculator: TemporalDecayCalculator,
     ) -> dict[str, Any] | None:
-        return _single_value_latest(db, patient_id, metric_name, parent_id, parent_name, temporal_calculator)
+        return _single_value_latest(db, patient_id, metric_name, parent_id, parent_name)
 
     generic_preset.__name__ = f"generic_preset_{metric_name.replace(' ', '_')}"
     return generic_preset
@@ -409,7 +346,6 @@ def generate_preset_for_new_metric(
     db: Session,
     patient_id: str,
     graph_model: Any,
-    _temporal_calculator: TemporalDecayCalculator,
     _registry: "MetricPresetRegistry",
 ) -> PresetFunc | None:
     """
@@ -504,7 +440,6 @@ def generate_preset_for_new_metric(
             mn: str,
             parent_id: str,
             _parent_name: str,
-            tc: TemporalDecayCalculator,
         ) -> dict[str, Any] | None:
             rec = MetricCRUD.get_latest_record(db, pid, mn)
             if not rec:
@@ -519,21 +454,14 @@ def generate_preset_for_new_metric(
             if val is None:
                 return None
 
-            freshness, orig_conf, temp_conf, status, unc = _compute_temporal_attrs(rec, tc)
             return MetricPresetRegistry.build_preset_node_data(
                 node_id=f"preset_{parent_id}_latest",
                 name=f"{mn} (latest)",
                 description=f"Latest {mn} measurement",
                 value=str(val),
-                status=status,
                 metric_name=mn,
                 extracted_at=_extract_measured_at(rec),
                 parent_id=parent_id,
-                weight=1.0,
-                original_confidential_level=orig_conf,
-                temporal_confidence=temp_conf,
-                freshness=freshness,
-                uncertainty=unc,
             )
 
         composite_preset.__name__ = f"generated_preset_{metric_name.replace(' ', '_')}"
@@ -553,7 +481,6 @@ def inject_metric_presets(
     nodes: list[dict[str, Any]],
     patient_id: str,
     db: Session,
-    temporal_calculator: TemporalDecayCalculator,
     graph_model: Any = None,
 ) -> list[dict[str, Any]]:
     """
@@ -565,7 +492,6 @@ def inject_metric_presets(
         nodes: The original entity nodes from LLM attribute initialization.
         patient_id: Patient ID for DB queries.
         db: Database session.
-        temporal_calculator: TemporalDecayCalculator from EntityGraph.
         graph_model: Optional LLM model for auto-generating new metric presets.
 
     Returns:
@@ -606,7 +532,6 @@ def inject_metric_presets(
                 db=db,
                 patient_id=patient_id,
                 graph_model=graph_model,
-                temporal_calculator=temporal_calculator,
                 registry=registry,
             )
             if generated:
@@ -622,7 +547,6 @@ def inject_metric_presets(
                     metric_name=normalized_name,
                     parent_id=node_id,
                     parent_name=node_name,
-                    temporal_calculator=temporal_calculator,
                 )
                 if preset_node_data is not None:
                     preset_nodes.append(preset_node_data)

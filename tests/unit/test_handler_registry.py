@@ -12,7 +12,7 @@ from unittest.mock import Mock
 
 from backend.services.update_agents.registry import HandlerRegistry
 from backend.services.update_agents.base import BaseUpdateAgent
-from backend.services.update_agents.time_decay_handler import TimeDecayUpdateHandler
+from backend.services.update_agents.metric_handler import MetricUpdateHandler
 
 
 # ============================================
@@ -62,15 +62,15 @@ class TestResolveClass:
 
     def test_resolve_class_object(self):
         """Resolving an actual class object returns it directly."""
-        cls = HandlerRegistry._resolve_class(TimeDecayUpdateHandler)
-        assert cls is TimeDecayUpdateHandler
+        cls = HandlerRegistry._resolve_class(MetricUpdateHandler)
+        assert cls is MetricUpdateHandler
 
     def test_resolve_import_path(self):
         """Resolving a valid import path string."""
         cls = HandlerRegistry._resolve_class(
-            "backend.services.update_agents.time_decay_handler.TimeDecayUpdateHandler"
+            "backend.services.update_agents.metric_handler.MetricUpdateHandler"
         )
-        assert cls is TimeDecayUpdateHandler
+        assert cls is MetricUpdateHandler
 
     def test_resolve_invalid_path(self):
         """Resolving an invalid import path returns None."""
@@ -113,18 +113,6 @@ class TestFindHandler:
         assert handler is low
         assert name == "low_priority"
 
-    def test_time_decay_fallback(self):
-        """TimeDecayUpdateHandler matches all nodes (fallback)."""
-        decay_handler = TimeDecayUpdateHandler(Mock())
-        registry = HandlerRegistry(handler_classes=[])
-        handler, name = registry.find_handler(
-            {"name": "random_node", "type": "unknown"},
-            [decay_handler],
-        )
-
-        assert handler is decay_handler
-        assert name == "time_decay"
-
     def test_empty_handlers_returns_unmatched(self):
         """No handlers means no match."""
         registry = HandlerRegistry(handler_classes=[])
@@ -158,12 +146,12 @@ class TestCreateHandlers:
         """Create handlers from import path strings."""
         mock_db = Mock()
         registry = HandlerRegistry(handler_classes=[
-            "backend.services.update_agents.time_decay_handler.TimeDecayUpdateHandler",
+            "backend.services.update_agents.metric_handler.MetricUpdateHandler",
         ])
         handlers = registry.create_handlers(mock_db)
 
         assert len(handlers) == 1
-        assert isinstance(handlers[0], TimeDecayUpdateHandler)
+        assert isinstance(handlers[0], MetricUpdateHandler)
 
     def test_create_skips_invalid_classes(self):
         """Invalid class references are skipped with a warning."""
@@ -178,5 +166,5 @@ class TestCreateHandlers:
     def test_default_handler_classes(self):
         """Default handler classes are defined."""
         registry = HandlerRegistry()
-        # Default includes metric, symptom, time_decay paths
-        assert len(registry._handler_classes) == 3
+        # Default includes metric, symptom paths
+        assert len(registry._handler_classes) == 2

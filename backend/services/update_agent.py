@@ -53,12 +53,10 @@ class UpdateAgent:
         Returns dict with:
         - metric_updated: Number of metric nodes updated
         - symptom_updated: Number of symptom nodes updated
-        - time_decay_applied: Number of nodes with time decay applied
         """
         stats = {
             "metric_updated": 0,
             "symptom_updated": 0,
-            "time_decay_applied": 0,
         }
 
         self._current_patient_id = patient_id
@@ -67,7 +65,6 @@ class UpdateAgent:
         for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
             # Skip preset nodes — they already have DB values from init
             if node_data.get("source") == "preset":
-                stats["time_decay_applied"] += 1
                 continue
 
             handler, handler_name = self._registry.find_handler(node_data, self._handlers)
@@ -82,13 +79,9 @@ class UpdateAgent:
                 elif handler_name == "symptom" and success:
                     stats["symptom_updated"] += 1
 
-            # Time decay is always applied (TimeDecayUpdateHandler is the fallback)
-            stats["time_decay_applied"] += 1
-
         logger.info(
             f"Update complete: {stats['metric_updated']} metrics, "
-            f"{stats['symptom_updated']} symptoms, "
-            f"{stats['time_decay_applied']} time decay applied"
+            f"{stats['symptom_updated']} symptoms"
         )
 
         return stats
@@ -107,7 +100,6 @@ class UpdateAgent:
         stats = {
             "metric_updated": 0,
             "symptom_updated": 0,
-            "time_decay_applied": 0,
         }
 
         self._current_patient_id = patient_id
@@ -155,12 +147,10 @@ class UpdateAgent:
                 stats["metric_updated"] += 1
             elif handler_name == "symptom" and success:
                 stats["symptom_updated"] += 1
-            stats["time_decay_applied"] += 1
 
         logger.info(
             f"[ASYNC] Update complete: {stats['metric_updated']} metrics, "
-            f"{stats['symptom_updated']} symptoms, "
-            f"{stats['time_decay_applied']} time decay applied"
+            f"{stats['symptom_updated']} symptoms"
         )
 
         return stats
@@ -207,14 +197,6 @@ class UpdateAgent:
         if symptom_handler:
             node_data = entity_graph.entity_graph.nodes[node_id]
             return symptom_handler.update_node(entity_graph, node_id, patient_id, node_data)
-        return False
-
-    def _apply_time_decay(self, entity_graph, node_id, node_type):
-        """Proxy for backward compatibility."""
-        decay_handler = self._find_handler_by_name("time_decay")
-        if decay_handler:
-            node_data = entity_graph.entity_graph.nodes[node_id]
-            return decay_handler.update_node(entity_graph, node_id, "system", node_data)
         return False
 
     def _find_handler_by_name(self, name: str) -> BaseUpdateAgent | None:

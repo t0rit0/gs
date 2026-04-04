@@ -9,9 +9,8 @@ Tests cover:
 2. Code generation: LLM generates correct update code
 3. Code application: Generated code correctly updates EntityGraph
 4. Data manager trigger: Node linking triggers database updates
-5. Time decay: Correct decay code generation and execution
-6. Sandbox mechanism: Write operations are intercepted
-7. Approval mechanism: Operations require explicit approval
+5. Sandbox mechanism: Write operations are intercepted
+6. Approval mechanism: Operations require explicit approval
 
 Requirements:
 - Valid LLM API configuration in config.yaml
@@ -381,12 +380,10 @@ class TestNodeConnection:
         # Verify updates were applied
         assert stats["metric_updated"] >= 0, "Metric update count should be non-negative"
         assert stats["symptom_updated"] >= 0, "Symptom update count should be non-negative"
-        assert stats["time_decay_applied"] > 0, "Time decay should be applied to all nodes"
-        
+
         logger.info(
-            f"✅ Test passed: {stats['metric_updated']} metrics updated, "
-            f"{stats['symptom_updated']} symptoms updated, "
-            f"{stats['time_decay_applied']} nodes with time decay"
+            f"Test passed: {stats['metric_updated']} metrics updated, "
+            f"{stats['symptom_updated']} symptoms updated"
         )
 
 
@@ -691,164 +688,7 @@ class TestDataManagerTrigger:
 
 
 # ============================================
-# Test 4: Time Decay Code Execution
-# ============================================
-
-class TestTimeDecay:
-    """
-    Test 4: Verify time decay code is correctly generated and executed
-    
-    This tests the TimeDecayExecutor and LLM-generated time decay code.
-    """
-    
-    def test_time_decay_application(self, clean_db, patient_with_metrics):
-        """
-        Test time decay is applied to nodes
-        
-        Given: EntityGraph with nodes having old last_updated timestamps
-        When: UpdateAgent applies time decay
-        Then: Node confidence should be reduced based on age
-        """
-        patient, _ = patient_with_metrics
-        
-        manager = EntityGraphManager()
-        conv = conversation_crud.create(clean_db, ConversationCreate(
-            patient_id=patient.patient_id,
-            target="高血压诊断",
-            model_type="DrHyper"
-        ))
-        
-        entity_graph = manager.get_or_create(
-            conversation_id=conv.conversation_id,
-            patient_id=patient.patient_id
-        )
-        
-        # Manually age some nodes
-        old_date = datetime.now() - timedelta(days=10)
-        aged_nodes = []
-        
-        for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
-            node_data["last_updated"] = old_date
-            node_data["confidence"] = 1.0
-            aged_nodes.append(node_id)
-        
-        logger.info(f"Aged {len(aged_nodes)} nodes by 10 days")
-        
-        # Run UpdateAgent (applies time decay)
-        update_agent = UpdateAgent(clean_db)
-        stats = update_agent.update_all_nodes(entity_graph, patient.patient_id)
-        
-        # Verify time decay was applied
-        assert stats["time_decay_applied"] > 0, "Time decay should be applied"
-        
-        # Check confidence was reduced
-        decayed_count = 0
-        for node_id in aged_nodes:
-            node_data = entity_graph.entity_graph.nodes[node_id]
-            confidence = node_data.get("confidence", 1.0)
-            
-            if confidence < 1.0:
-                decayed_count += 1
-                logger.info(f"Node {node_id}: confidence reduced to {confidence}")
-        
-        # At least some nodes should have reduced confidence
-        assert decayed_count > 0, f"No nodes had confidence reduced. Aged nodes: {len(aged_nodes)}"
-        
-        logger.info(f"✅ Test passed: {decayed_count} nodes had time decay applied")
-    
-    def test_time_decay_different_strategies(self, clean_db, patient_comprehensive):
-        """
-        Test different decay strategies for different node types
-        
-        Given: Nodes of different types (vital signs, symptoms, metrics)
-        When: Time decay is applied
-        Then: Each type should use appropriate decay strategy
-        """
-        patient = patient_comprehensive
-        
-        manager = EntityGraphManager()
-        conv = conversation_crud.create(clean_db, ConversationCreate(
-            patient_id=patient.patient_id,
-            target="高血压诊断",
-            model_type="DrHyper"
-        ))
-        
-        entity_graph = manager.get_or_create(
-            conversation_id=conv.conversation_id,
-            patient_id=patient.patient_id
-        )
-        
-        # Age all nodes by 7 days
-        old_date = datetime.now() - timedelta(days=7)
-        for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
-            node_data["last_updated"] = old_date
-            node_data["confidence"] = 1.0
-        
-        # Apply time decay
-        update_agent = UpdateAgent(clean_db)
-        update_agent.update_all_nodes(entity_graph, patient.patient_id)
-        
-        # Check confidence values
-        confidence_values = []
-        for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
-            confidence = node_data.get("confidence", 1.0)
-            node_type, _ = manager.classify_node_type(node_data)
-            confidence_values.append((node_id, node_type, confidence))
-            logger.info(f"Node {node_id} ({node_type}): confidence={confidence}")
-        
-        # All should have reduced confidence (7 days is significant)
-        for node_id, node_type, confidence in confidence_values:
-            assert confidence < 1.0, f"Node {node_id} should have reduced confidence"
-            assert confidence >= 0.1, f"Node {node_id} confidence should not go below 0.1 floor"
-        
-        logger.info(f"✅ Test passed: Different decay strategies applied correctly")
-    
-    def test_time_decay_confidence_floor(self, clean_db, patient_with_metrics):
-        """
-        Test that confidence floor (0.1) is enforced
-        
-        Given: Very old nodes (e.g., 90 days old)
-        When: Time decay is applied
-        Then: Confidence should not go below 0.1
-        """
-        patient, _ = patient_with_metrics
-        
-        manager = EntityGraphManager()
-        conv = conversation_crud.create(clean_db, ConversationCreate(
-            patient_id=patient.patient_id,
-            target="高血压诊断",
-            model_type="DrHyper"
-        ))
-        
-        entity_graph = manager.get_or_create(
-            conversation_id=conv.conversation_id,
-            patient_id=patient.patient_id
-        )
-        
-        # Age nodes by 90 days (should hit confidence floor)
-        very_old_date = datetime.now() - timedelta(days=90)
-        for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
-            node_data["last_updated"] = very_old_date
-            node_data["confidence"] = 1.0
-        
-        # Apply time decay
-        update_agent = UpdateAgent(clean_db)
-        update_agent.update_all_nodes(entity_graph, patient.patient_id)
-        
-        # Check confidence floor
-        for node_id, node_data in entity_graph.entity_graph.nodes(data=True):
-            confidence = node_data.get("confidence", 1.0)
-            
-            # Should not go below 0.1
-            assert confidence >= 0.1, f"Node {node_id} confidence {confidence} below floor 0.1"
-            
-            logger.info(f"Node {node_id}: confidence={confidence} (floor enforced)")
-        
-        logger.info(f"✅ Test passed: Confidence floor (0.1) enforced")
-
-
-# ============================================
-# Test 5: Sandbox and Approval Mechanism
+# Test 4: Sandbox and Approval Mechanism
 # ============================================
 
 class TestSandboxApproval:
@@ -1015,7 +855,7 @@ class TestSandboxApproval:
 
 
 # ============================================
-# Test 6: End-to-End Comprehensive Workflow
+# Test 5: End-to-End Comprehensive Workflow
 # ============================================
 
 class TestEndToEnd:

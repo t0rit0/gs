@@ -17,14 +17,12 @@ class HandlerRegistry:
     """
     Ordered registry of update handlers.
 
-    Default order: MetricUpdateHandler > SymptomUpdateHandler > TimeDecayUpdateHandler
-    TimeDecayUpdateHandler matches all nodes (fallback).
+    Default order: MetricUpdateHandler > SymptomUpdateHandler
     """
 
     DEFAULT_HANDLER_CLASSES: List[str] = [
         "backend.services.update_agents.metric_handler.MetricUpdateHandler",
         "backend.services.update_agents.symptom_handler.SymptomUpdateHandler",
-        "backend.services.update_agents.time_decay_handler.TimeDecayUpdateHandler",
     ]
 
     def __init__(self, handler_classes: Optional[List] = None):
