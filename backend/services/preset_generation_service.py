@@ -9,7 +9,7 @@ debounce to prevent duplicate generation for the same metric.
 import asyncio
 import threading
 
-from backend.services.metric_presets import BUILTIN_METRIC_NAMES
+from backend.services.preset_yaml_loader import get_yaml_metric_names
 from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -52,8 +52,8 @@ class PresetGenerationService:
             patient_id: Patient ID (used for data sampling).
             metric_name: Metric name to generate presets for.
         """
-        # Skip built-in metrics
-        if metric_name in BUILTIN_METRIC_NAMES:
+        # Skip metrics that already have YAML config
+        if metric_name in get_yaml_metric_names():
             return
 
         # Debounce: skip if already being generated

@@ -1,0 +1,34 @@
+name: Blood Pressure
+display_name: Blood Pressure
+category: vital-signs
+dimensions:
+  - suffix: latest
+    description: Most recent blood pressure reading (composite)
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.value_string and record.value_string.strip():
+          _result_ = record.value_string
+      elif record.component_1_value is not None and record.component_2_value is not None:
+          _result_ = f"{int(record.component_1_value)}/{int(record.component_2_value)}"
+    weight: 1.0
+  - suffix: latest_systolic
+    description: Most recent systolic blood pressure (from BP composite record)
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.component_1_value is not None:
+          _result_ = str(int(record.component_1_value))
+      elif record.value_string and "/" in record.value_string:
+          _result_ = record.value_string.split("/")[0].strip()
+    weight: 1.0
+  - suffix: latest_diastolic
+    description: Most recent diastolic blood pressure (from BP composite record)
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.component_2_value is not None:
+          _result_ = str(int(record.component_2_value))
+      elif record.value_string and "/" in record.value_string:
+          _result_ = record.value_string.split("/")[1].strip()
+    weight: 1.0

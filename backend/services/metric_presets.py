@@ -1,14 +1,14 @@
 """
-Metric Preset Nodes — Template-based direct metric data injection.
+Metric Preset Nodes — YAML-driven metric data injection into EntityGraph.
 
-Replaces UpdateAgent LLM code generation during EntityGraph initialization.
-Each preset is a pure Python function that queries the DB and returns node_data.
+Replaces built-in Python preset functions with YAML configuration.
+Each metric's preset behavior is defined in per-metric YAML files under config/metric/.
 
 Key design:
-- Built-in preset functions for all known metric types (no LLM needed)
-- YAML-generated presets for new metric types (via PresetGeneratorAgent)
-- Generic fallback for unknown metrics using _single_value_latest pattern
-- 3-tier precedence: built-in > YAML > generic fallback
+- Metric node list comes from YAML config + DB data (not LLM entity extraction)
+- All preset functions are generated from YAML via preset_func_factory
+- Generic fallback for metrics found in DB but not yet configured in YAML
+- New metrics get YAML configs auto-generated on first DB write via PresetGeneratorAgent
 """
 
 from collections.abc import Callable
@@ -28,84 +28,36 @@ PresetFunc = Callable[
     dict[str, Any] | None,
 ]
 
-# Built-in metric names that never need YAML/agent generation
-BUILTIN_METRIC_NAMES = frozenset({
-    "Blood Pressure",
-    "Systolic BP",
-    "Diastolic BP",
-    "Heart Rate",
-    "Weight",
-    "BMI",
-    "Body Temperature",
-    "Glucose",
-    "Blood Glucose",
-    "HbA1c",
-    "Creatinine",
-    "eGFR",
-    "Total Cholesterol",
-    "LDL Cholesterol",
-    "HDL Cholesterol",
-    "Triglycerides",
-    "TSH",
-})
-
 
 class MetricPresetRegistry:
     """
-    Registry of metric preset functions.
+    Registry of metric preset functions loaded from YAML config.
 
-    Each metric type maps to a list of (preset_suffix, preset_func) tuples.
-    Precedence: built-in presets > YAML presets > generic fallback.
+    All presets come from YAML files in config/metric/ directory.
+    For metrics found in DB but not in YAML, a generic fallback is used.
     """
 
     def __init__(self):
         self._registry: dict[str, list[tuple[str, PresetFunc]]] = {}
-        self._yaml_presets: dict[str, list[tuple[str, PresetFunc]]] = {}
         self._fallback_cache: dict[str, PresetFunc] = {}
-        self._register_builtin_presets()
         self._load_yaml_presets()
 
-    def _register_builtin_presets(self) -> None:
-        """Register all known metric type presets."""
-        builtin: dict[str, list[tuple[str, PresetFunc]]] = {
-            "Blood Pressure": [("latest", _bp_latest)],
-            "Systolic BP": [("latest", _systolic_latest)],
-            "Diastolic BP": [("latest", _diastolic_latest)],
-            "Heart Rate": [("latest", _single_value_latest)],
-            "Weight": [("latest", _single_value_latest)],
-            "BMI": [("latest", _single_value_latest)],
-            "Body Temperature": [("latest", _single_value_latest)],
-            "Glucose": [("latest", _single_value_latest)],
-            "Blood Glucose": [("latest", _single_value_latest)],
-            "HbA1c": [("latest", _quarterly_latest)],
-            "Creatinine": [("latest", _single_value_latest)],
-            "eGFR": [("latest", _single_value_latest)],
-            "Total Cholesterol": [("latest", _single_value_latest)],
-            "LDL Cholesterol": [("latest", _single_value_latest)],
-            "HDL Cholesterol": [("latest", _single_value_latest)],
-            "Triglycerides": [("latest", _single_value_latest)],
-            "TSH": [("latest", _single_value_latest)],
-        }
-        self._registry = builtin
-
     def _load_yaml_presets(self) -> None:
-        """Load presets from metric_presets.yaml."""
+        """Load all presets from YAML config directory."""
         try:
             from backend.services.preset_func_factory import (
                 create_preset_funcs_from_yaml,
             )
-            from backend.services.preset_yaml_loader import load_yaml_presets
+            from backend.services.preset_yaml_loader import load_yaml_presets_full
 
-            yaml_configs = load_yaml_presets()
-            for metric_name, dimensions in yaml_configs.items():
-                # Skip metrics that already have built-in presets
-                if metric_name in self._registry:
-                    continue
-                self._yaml_presets[metric_name] = create_preset_funcs_from_yaml(
-                    metric_name, dimensions
+            yaml_configs = load_yaml_presets_full()
+            for metric_name, config in yaml_configs.items():
+                self._registry[metric_name] = create_preset_funcs_from_yaml(
+                    metric_name,
+                    config["dimensions"],
                 )
-            if self._yaml_presets:
-                logger.info(f"Loaded {len(self._yaml_presets)} YAML metric presets")
+            if self._registry:
+                logger.info(f"Loaded {len(self._registry)} metric presets from YAML")
         except Exception as e:
             logger.warning(f"Failed to load YAML presets: {e}")
 
@@ -113,26 +65,19 @@ class MetricPresetRegistry:
         """
         Get preset functions for a metric name.
 
-        Returns list of (preset_suffix, preset_func) tuples.
-        Precedence: built-in > YAML > generic fallback.
+        Returns YAML-defined presets if available, otherwise generic fallback.
         """
-        # Priority 1: Built-in presets
         if metric_name in self._registry:
             return self._registry[metric_name]
 
-        # Priority 2: YAML-generated presets
-        if metric_name in self._yaml_presets:
-            return self._yaml_presets[metric_name]
-
-        # Priority 3: Generic fallback
         if metric_name not in self._fallback_cache:
             self._fallback_cache[metric_name] = _make_generic_preset(metric_name)
 
         return [("_fallback", self._fallback_cache[metric_name])]
 
     def reload_yaml_presets(self) -> None:
-        """Reload YAML presets from file (call when file changes)."""
-        self._yaml_presets.clear()
+        """Reload YAML presets from directory."""
+        self._registry.clear()
         self._fallback_cache.clear()
         self._load_yaml_presets()
         logger.info("YAML presets reloaded")
@@ -151,9 +96,6 @@ class MetricPresetRegistry:
     ) -> dict[str, Any]:
         """
         Construct a complete node_data dictionary for a preset node.
-
-        Ensures all required fields are present and consistent with
-        the node data structure expected by EntityGraph.
         """
         now = extracted_at or datetime.now()
         return {
@@ -177,9 +119,42 @@ class MetricPresetRegistry:
         }
 
 
-# ---------------------------------------------------------------------------
-# Preset functions — pure Python, no LLM
-# ---------------------------------------------------------------------------
+def _make_generic_preset(metric_name: str) -> PresetFunc:
+    """Create a generic preset function for an unknown metric name."""
+
+    def generic_preset(
+        db: Session,
+        patient_id: str,
+        metric_name: str,
+        parent_id: str,
+        parent_name: str,  # noqa: ARG001
+    ) -> dict[str, Any] | None:
+        record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
+        if not record:
+            return None
+
+        value = ""
+        if record.value_string and record.value_string.strip():
+            value = record.value_string
+        elif record.value_numeric is not None:
+            value = str(record.value_numeric)
+        else:
+            return None
+
+        measured_at = _extract_measured_at(record)
+
+        return MetricPresetRegistry.build_preset_node_data(
+            node_id=f"preset_{parent_id}_latest",
+            name=f"{metric_name} (latest)",
+            description=f"Latest {metric_name} measurement for patient",
+            value=value,
+            metric_name=metric_name,
+            extracted_at=measured_at,
+            parent_id=parent_id,
+        )
+
+    generic_preset.__name__ = f"generic_preset_{metric_name.replace(' ', '_')}"
+    return generic_preset
 
 
 def _extract_measured_at(record: Any) -> datetime:
@@ -189,149 +164,26 @@ def _extract_measured_at(record: Any) -> datetime:
     return datetime.fromisoformat(record.measured_at)
 
 
-def _single_value_latest(
-    db: Session,
-    patient_id: str,
-    metric_name: str,
-    parent_id: str,
-    _parent_name: str,
-) -> dict[str, Any] | None:
-    """Generic single-value latest preset. Works for most lab/vital metrics."""
-    record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
-    if not record:
-        return None
+def get_metric_node_list(db: Session, patient_id: str) -> list[str]:
+    """
+    Get the complete list of metric types to create nodes for.
 
-    # Extract value
-    value = ""
-    if record.value_string and record.value_string.strip():
-        value = record.value_string
-    elif record.value_numeric is not None:
-        value = str(record.value_numeric)
-    else:
-        return None
+    Combines:
+    1. Metric names defined in YAML config (schema)
+    2. Metric names found in DB for this patient (actual data)
 
-    measured_at = _extract_measured_at(record)
+    Returns sorted deduplicated list of metric names.
+    """
+    from backend.services.preset_yaml_loader import get_yaml_metric_names
 
-    return MetricPresetRegistry.build_preset_node_data(
-        node_id=f"preset_{parent_id}_latest",
-        name=f"{metric_name} (latest)",
-        description=f"Latest {metric_name} measurement for patient",
-        value=value,
-        metric_name=metric_name,
-        extracted_at=measured_at,
-        parent_id=parent_id,
-    )
+    yaml_metrics = get_yaml_metric_names()
 
+    metadata = MetricCRUD.get_metric_metadata(db, patient_id)
+    db_metrics = set(metadata.get("unique_metrics", []))
 
-def _bp_latest(
-    db: Session,
-    patient_id: str,
-    metric_name: str,
-    parent_id: str,
-    _parent_name: str,
-) -> dict[str, Any] | None:
-    """Blood Pressure latest preset. Handles composite values."""
-    record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
-    if not record:
-        return None
+    all_metrics = yaml_metrics | db_metrics
 
-    # Extract value (composite)
-    value = ""
-    if record.value_string and record.value_string.strip():
-        value = record.value_string
-    elif record.component_1_value is not None and record.component_2_value is not None:
-        value = f"{int(record.component_1_value)}/{int(record.component_2_value)}"
-    else:
-        return None
-
-    measured_at = _extract_measured_at(record)
-
-    return MetricPresetRegistry.build_preset_node_data(
-        node_id=f"preset_{parent_id}_latest",
-        name=f"{metric_name} (latest)",
-        description=f"Latest {metric_name} reading",
-        value=value,
-        metric_name=metric_name,
-        extracted_at=measured_at,
-        parent_id=parent_id,
-    )
-
-
-def _systolic_latest(
-    db: Session,
-    patient_id: str,
-    _metric_name: str,
-    parent_id: str,
-    parent_name: str,
-) -> dict[str, Any] | None:
-    """Systolic BP — try specific metric first, fall back to BP composite."""
-    result = _single_value_latest(db, patient_id, "Systolic BP", parent_id, parent_name)
-    if result is not None:
-        return result
-    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name)
-
-
-def _diastolic_latest(
-    db: Session,
-    patient_id: str,
-    _metric_name: str,
-    parent_id: str,
-    parent_name: str,
-) -> dict[str, Any] | None:
-    """Diastolic BP — try specific metric first, fall back to BP composite."""
-    result = _single_value_latest(db, patient_id, "Diastolic BP", parent_id, parent_name)
-    if result is not None:
-        return result
-    return _bp_latest(db, patient_id, "Blood Pressure", parent_id, parent_name)
-
-
-def _quarterly_latest(
-    db: Session,
-    patient_id: str,
-    metric_name: str,
-    parent_id: str,
-    _parent_name: str,
-) -> dict[str, Any] | None:
-    """Quarterly metrics (HbA1c) — 90-day stale threshold."""
-    record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
-    if not record:
-        return None
-
-    value = ""
-    if record.value_string and record.value_string.strip():
-        value = record.value_string
-    elif record.value_numeric is not None:
-        value = str(record.value_numeric)
-    else:
-        return None
-
-    measured_at = _extract_measured_at(record)
-
-    return MetricPresetRegistry.build_preset_node_data(
-        node_id=f"preset_{parent_id}_latest",
-        name=f"{metric_name} (latest)",
-        description=f"Latest {metric_name} result",
-        value=value,
-        metric_name=metric_name,
-        extracted_at=measured_at,
-        parent_id=parent_id,
-    )
-
-
-def _make_generic_preset(metric_name: str) -> PresetFunc:
-    """Create a generic preset function for an unknown metric name."""
-
-    def generic_preset(
-        db: Session,
-        patient_id: str,
-        _metric_name: str,
-        parent_id: str,
-        parent_name: str,
-    ) -> dict[str, Any] | None:
-        return _single_value_latest(db, patient_id, metric_name, parent_id, parent_name)
-
-    generic_preset.__name__ = f"generic_preset_{metric_name.replace(' ', '_')}"
-    return generic_preset
+    return sorted(all_metrics)
 
 
 # ---------------------------------------------------------------------------
@@ -340,18 +192,17 @@ def _make_generic_preset(metric_name: str) -> PresetFunc:
 
 
 def inject_metric_presets(
-    nodes: list[dict[str, Any]],
     patient_id: str,
     db: Session,
-    _graph_model: Any = None,
+    graph_model: Any = None,  # noqa: ARG001
 ) -> list[dict[str, Any]]:
     """
-    Create metric preset nodes for all metric-type entities.
+    Create metric preset nodes for all known metric types.
 
-    Called after _initialize_entity_attributes(), before edge creation.
+    Metric types come from YAML config + DB data (NOT from LLM entity extraction).
+    Each metric becomes an independent node, not a child of an LLM-extracted entity.
 
     Args:
-        nodes: The original entity nodes from LLM attribute initialization.
         patient_id: Patient ID for DB queries.
         db: Database session.
         graph_model: Unused (kept for backward compatibility).
@@ -359,28 +210,17 @@ def inject_metric_presets(
     Returns:
         List of preset node_data dicts to be added to both graphs.
     """
-    from backend.services.node_type_matcher import NodeTypeMatcher
-
     registry = MetricPresetRegistry()
+    metric_names = get_metric_node_list(db, patient_id)
     preset_nodes: list[dict[str, Any]] = []
-    stats = {"created": 0, "skipped": 0, "no_data": 0, "error": 0}
+    stats = {"created": 0, "no_data": 0, "error": 0}
 
-    for node in nodes:
-        node_id = node.get("id", "")
-        node_name = node.get("name", "")
+    for metric_name in metric_names:
+        node_id = f"metric_{metric_name.lower().replace(' ', '_').replace('/', '_')}"
+        node_name = metric_name
 
-        # Classify node
-        node_type, _ = NodeTypeMatcher.classify_node(node)
-        if node_type != "metric":
-            continue
-
-        # Use node name directly as metric_name
-        metric_name = node_name
-
-        # Get preset functions (3-tier: built-in > YAML > fallback)
         presets = registry.get_presets(metric_name)
 
-        # Execute preset functions
         for _suffix, preset_func in presets:
             try:
                 preset_node_data = preset_func(
@@ -400,12 +240,15 @@ def inject_metric_presets(
                 else:
                     stats["no_data"] += 1
             except Exception as e:
-                logger.warning(f"Error creating preset for {metric_name} (parent={node_id}): {e}")
+                logger.warning(
+                    f"Error creating preset for {metric_name}: {e}"
+                )
                 stats["error"] += 1
 
     logger.info(
-        f"Metric preset injection: {stats['created']} created, "
-        f"{stats['no_data']} no data, {stats['error']} errors"
+        f"Metric preset injection: {len(metric_names)} metric types, "
+        f"{stats['created']} created, {stats['no_data']} no data, "
+        f"{stats['error']} errors"
     )
 
     return preset_nodes

@@ -14,8 +14,7 @@ from smolagents import OpenAIModel, ToolCallingAgent, tool
 from backend.config.config_manager import get_config
 from backend.database.base import SessionLocal
 from backend.services.metric_crud import MetricCRUD
-from backend.services.metric_presets import BUILTIN_METRIC_NAMES
-from backend.services.preset_yaml_loader import save_yaml_presets
+from backend.services.preset_yaml_loader import get_yaml_metric_names, save_yaml_presets
 from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -107,19 +106,15 @@ def sample_metric_data(patient_id: str, metric_name: str, limit: int = 10) -> st
 @tool
 def get_existing_presets() -> str:
     """
-    Get the list of currently registered metric presets (built-in and YAML-generated).
+    Get the list of currently configured metric presets in YAML config.
     Use this to avoid generating duplicates.
     """
-    from backend.services.preset_yaml_loader import load_yaml_presets
+    yaml_metrics = sorted(get_yaml_metric_names())
 
-    builtin = sorted(BUILTIN_METRIC_NAMES)
-    yaml_metrics = sorted(load_yaml_presets().keys())
-
-    lines = [
-        f"Built-in presets ({len(builtin)}): {', '.join(builtin)}",
-        f"YAML presets ({len(yaml_metrics)}): {', '.join(yaml_metrics) if yaml_metrics else '(none)'}",
-    ]
-    return "\n".join(lines)
+    return (
+        f"Currently configured presets ({len(yaml_metrics)}): "
+        f"{', '.join(yaml_metrics) if yaml_metrics else '(none)'}"
+    )
 
 
 @tool
@@ -242,8 +237,8 @@ class PresetGeneratorAgent:
         Returns:
             Result dict with keys: success, message, error.
         """
-        if metric_name in BUILTIN_METRIC_NAMES:
-            return {"success": False, "error": f"Metric '{metric_name}' already has built-in presets"}
+        if metric_name in get_yaml_metric_names():
+            return {"success": False, "error": f"Metric '{metric_name}' already has YAML presets"}
 
         prompt = (
             f"Generate metric preset configuration for: {metric_name}\n"

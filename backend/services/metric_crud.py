@@ -196,6 +196,17 @@ class MetricCRUD:
         db.add(record)
         db.commit()
         db.refresh(record)
+
+        # Trigger YAML config generation for new metric types
+        try:
+            from backend.services.preset_yaml_loader import get_yaml_metric_names
+            if metric_name not in get_yaml_metric_names():
+                from backend.services.preset_generation_service import get_preset_generation_service
+                service = get_preset_generation_service()
+                service.trigger_generation(patient_id, metric_name)
+        except Exception:
+            pass  # Non-fatal: YAML generation is a background optimization
+
         return record
     
     @staticmethod

@@ -1,0 +1,14 @@
+name: Blood Glucose
+display_name: Blood Glucose
+category: laboratory
+dimensions:
+  - suffix: latest
+    description: Most recent blood glucose reading
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.value_numeric is not None:
+          _result_ = str(record.value_numeric)
+      elif record.value_string and record.value_string.strip():
+          _result_ = record.value_string
+    weight: 1.0

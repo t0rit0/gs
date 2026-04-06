@@ -1,0 +1,14 @@
+name: Heart Rate
+display_name: Heart Rate
+category: vital-signs
+dimensions:
+  - suffix: latest
+    description: Most recent heart rate reading
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.value_numeric is not None:
+          _result_ = str(int(record.value_numeric))
+      elif record.value_string and record.value_string.strip():
+          _result_ = record.value_string
+    weight: 1.0

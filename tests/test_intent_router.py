@@ -70,7 +70,7 @@ class TestIntentRouter:
     def test_router_initialization(self):
         """Test that IntentRouter initializes correctly with actual config.yaml"""
         # Load actual config.yaml
-        config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.yaml")
+        config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config", "config.yaml")
 
         with open(config_path, 'r') as f:
             config_data = yaml.safe_load(f)

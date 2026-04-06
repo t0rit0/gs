@@ -1,0 +1,14 @@
+name: Weight
+display_name: Weight
+category: vital-signs
+dimensions:
+  - suffix: latest
+    description: Most recent weight measurement
+    query_type: latest
+    value_extract: |
+      _result_ = None
+      if record.value_numeric is not None:
+          _result_ = f"{record.value_numeric:.1f}"
+      elif record.value_string and record.value_string.strip():
+          _result_ = record.value_string
+    weight: 1.0

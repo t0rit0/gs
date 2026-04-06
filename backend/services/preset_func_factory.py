@@ -40,7 +40,6 @@ def create_preset_funcs_from_yaml(
         weight = dim.get("weight", 1.0)
 
         try:
-            # Pre-compile the value_extract code
             compile(value_extract_code, f"<preset_{metric_name}_{suffix}>", "exec")
         except SyntaxError as e:
             logger.error(f"Syntax error in value_extract for '{metric_name}.{suffix}': {e}")
@@ -87,11 +86,12 @@ def _make_latest_func(
     def preset_func(
         db: Session,
         patient_id: str,
-        _metric_name: str,
+        metric_name: str,
         parent_id: str,
-        _parent_name: str,
+        parent_name: str,  # noqa: ARG001
     ) -> dict[str, Any] | None:
         record = MetricCRUD.get_latest_record(db, patient_id, metric_name)
+
         if not record:
             return None
 
@@ -100,9 +100,7 @@ def _make_latest_func(
             exec(value_extract_code, ns)
             value = ns.get("_result_")
 
-            # Also check if the code used a bare `return` — if so, need wrapper
             if value is None:
-                # Wrap in a function to support return statements
                 wrapper_code = f"def _extract(record, datetime):\n    {value_extract_code}"
                 exec(wrapper_code, ns)
                 extract_fn = ns.get("_extract")
@@ -146,9 +144,9 @@ def _make_time_range_func(
     def preset_func(
         db: Session,
         patient_id: str,
-        _metric_name: str,
+        metric_name: str,
         parent_id: str,
-        _parent_name: str,
+        parent_name: str,  # noqa: ARG001
     ) -> dict[str, Any] | None:
         now = datetime.now(UTC)
         start_date = now - timedelta(days=days_back)
@@ -160,14 +158,12 @@ def _make_time_range_func(
         if len(records) < min_records:
             return None
 
-        # Check stale threshold against the most recent record
         if stale_threshold_days is not None:
             latest_measured = max(_extract_measured_at(r) for r in records)
             if (now - latest_measured).days > stale_threshold_days:
                 return None
 
         try:
-            # Wrap in a function to support return statements
             wrapper_code = f"def _extract(records, datetime):\n    {value_extract_code}"
             ns = {"records": records, "datetime": datetime}
             exec(wrapper_code, ns)
@@ -182,7 +178,7 @@ def _make_time_range_func(
         if value is None:
             return None
 
-        latest_record = records[0]  # get_records returns DESC order
+        latest_record = records[0]
         measured_at = _extract_measured_at(latest_record)
 
         return MetricPresetRegistry.build_preset_node_data(

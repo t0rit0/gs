@@ -1,6 +1,7 @@
 """
-Preset YAML Loader — Read/write metric preset configurations from YAML file.
+Preset YAML Loader — Read/write per-metric YAML configuration files.
 
+Scans config/metric/ directory for individual metric YAML files.
 Uses atomic write (tmp + rename) and file locking for concurrent access safety.
 """
 
@@ -14,113 +15,144 @@ from drhyper.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-DEFAULT_PATH = Path(__file__).resolve().parent.parent.parent / "config" / "metric" / "presets.yaml"
+DEFAULT_DIR = Path(__file__).resolve().parent.parent.parent / "config" / "metric"
 
 REQUIRED_DIMENSION_FIELDS = {"suffix", "query_type", "value_extract"}
 REQUIRED_TIME_RANGE_FIELDS = {"days_back", "min_records"}
 
 
-def load_yaml_presets(yaml_path: Path | None = None) -> dict[str, list[dict[str, Any]]]:
+def _metric_name_to_filename(metric_name: str) -> str:
+    """Convert metric name to YAML filename: 'Blood Pressure' -> 'blood_pressure.yaml'"""
+    return metric_name.lower().replace(" ", "_").replace("/", "_") + ".yaml"
+
+
+def _filename_to_metric_name(filename: str) -> str:
+    """Convert YAML filename to metric name: 'blood_pressure.yaml' -> 'Blood Pressure'"""
+    return filename.removesuffix(".yaml").replace("_", " ").title()
+
+
+def load_yaml_presets(yaml_dir: Path | None = None) -> dict[str, list[dict[str, Any]]]:
     """
-    Load preset configurations from YAML file.
+    Load preset configurations from YAML directory.
+
+    Scans all .yaml files in the directory and returns dimension configs.
 
     Returns:
         {metric_name: [dimension_dict, ...]}
     """
-    path = yaml_path or DEFAULT_PATH
+    full = load_yaml_presets_full(yaml_dir)
+    return {name: config["dimensions"] for name, config in full.items()}
 
-    if not path.exists():
-        logger.debug(f"Preset YAML not found at {path}, skipping")
+
+def load_yaml_presets_full(yaml_dir: Path | None = None) -> dict[str, dict[str, Any]]:
+    """
+    Load preset configurations from YAML directory with full metadata.
+
+    Returns:
+        {metric_name: {"dimensions": [...], "name": str, "display_name": str,
+                       "category": str, "fallback_metric": str|None}}
+    """
+    directory = yaml_dir or DEFAULT_DIR
+
+    if not directory.exists() or not directory.is_dir():
+        logger.debug(f"Preset YAML directory not found at {directory}")
         return {}
 
-    try:
-        with open(path) as f:
-            data = yaml.safe_load(f)
+    result: dict[str, dict[str, Any]] = {}
+
+    for yaml_file in sorted(directory.glob("*.yaml")):
+        try:
+            with open(yaml_file) as f:
+                data = yaml.safe_load(f)
+        except yaml.YAMLError as e:
+            logger.error(f"Failed to parse {yaml_file}: {e}")
+            continue
+        except Exception as e:
+            logger.error(f"Error reading {yaml_file}: {e}")
+            continue
 
         if not data or not isinstance(data, dict):
-            logger.warning(f"Invalid preset YAML structure in {path}")
-            return {}
+            continue
 
-        presets_raw = data.get("presets", {})
-        if not isinstance(presets_raw, dict):
-            logger.warning(f"'presets' key is not a dict in {path}")
-            return {}
+        metric_name = data.get("name", "")
+        if not metric_name:
+            logger.warning(f"No 'name' field in {yaml_file}, skipping")
+            continue
 
-        # Validate and clean each metric's dimensions
-        result: dict[str, list[dict[str, Any]]] = {}
-        for metric_name, config in presets_raw.items():
-            if not isinstance(config, dict):
+        dimensions = data.get("dimensions", [])
+        if not isinstance(dimensions, list):
+            continue
+
+        validated = []
+        for dim in dimensions:
+            if not isinstance(dim, dict):
                 continue
-            dimensions = config.get("dimensions", [])
-            if not isinstance(dimensions, list):
+            if not validate_dimension(dim):
+                logger.warning(f"Invalid dimension for metric '{metric_name}': {dim}")
                 continue
+            validated.append(dim)
 
-            validated = []
-            for dim in dimensions:
-                if not isinstance(dim, dict):
-                    continue
-                if not validate_dimension(dim):
-                    logger.warning(f"Invalid dimension for metric '{metric_name}': {dim}")
-                    continue
-                validated.append(dim)
+        if not validated:
+            continue
 
-            if validated:
-                result[metric_name] = validated
+        result[metric_name] = {
+            "dimensions": validated,
+            "name": metric_name,
+            "display_name": data.get("display_name", metric_name),
+            "category": data.get("category", ""),
+            "fallback_metric": data.get("fallback_metric"),
+        }
 
-        logger.info(f"Loaded {len(result)} metric presets from {path}")
-        return result
+    logger.info(f"Loaded {len(result)} metric presets from {directory}")
+    return result
 
-    except yaml.YAMLError as e:
-        logger.error(f"Failed to parse preset YAML {path}: {e}")
-        return {}
-    except Exception as e:
-        logger.error(f"Error loading preset YAML {path}: {e}")
-        return {}
+
+def get_yaml_metric_names(yaml_dir: Path | None = None) -> set[str]:
+    """Return set of metric names defined in YAML config directory."""
+    return set(load_yaml_presets_full(yaml_dir).keys())
 
 
 def save_yaml_presets(
     metric_name: str,
     dimensions: list[dict[str, Any]],
-    yaml_path: Path | None = None,
+    yaml_dir: Path | None = None,
+    **metadata: Any,
 ) -> bool:
     """
-    Save or update preset configuration for a single metric.
+    Save preset configuration for a single metric as a separate YAML file.
 
     Uses atomic write (tmp file + rename) with file locking.
 
     Args:
         metric_name: Name of the metric to save.
         dimensions: List of dimension config dicts.
-        yaml_path: Path to YAML file (default: metric_presets.yaml).
+        yaml_dir: Directory for metric YAML files (default: config/metric/).
+        **metadata: Additional metadata (display_name, category, fallback_metric, etc.)
 
     Returns:
         True if saved successfully, False otherwise.
     """
-    path = yaml_path or DEFAULT_PATH
+    directory = yaml_dir or DEFAULT_DIR
 
-    # Validate all dimensions before writing
     for dim in dimensions:
         if not validate_dimension(dim):
             logger.error(f"Cannot save invalid dimension for '{metric_name}': {dim}")
             return False
 
-    # Read existing config
-    existing = _read_raw_yaml(path)
-
-    # Update the target metric
-    if "presets" not in existing:
-        existing["presets"] = {}
-
     from datetime import datetime
 
-    existing["presets"][metric_name] = {
+    data = {
+        "name": metric_name,
         "generated_at": datetime.now().isoformat(),
         "source": "auto",
+        **metadata,
         "dimensions": dimensions,
     }
 
-    # Atomic write
-    return _atomic_write_yaml(path, existing)
+    filename = _metric_name_to_filename(metric_name)
+    path = directory / filename
+
+    return _atomic_write_yaml(path, data)
 
 
 def validate_dimension(dim: dict[str, Any]) -> bool:
@@ -135,19 +167,7 @@ def validate_dimension(dim: dict[str, Any]) -> bool:
     if query_type == "time_range" and not REQUIRED_TIME_RANGE_FIELDS.issubset(dim.keys()):
         return False
 
-    # Verify value_extract is non-empty string
     return isinstance(dim.get("value_extract"), str) and bool(dim["value_extract"].strip())
-
-
-def _read_raw_yaml(path: Path) -> dict[str, Any]:
-    """Read raw YAML data, returning empty dict if file doesn't exist."""
-    if path.exists():
-        try:
-            with open(path) as f:
-                return yaml.safe_load(f) or {}
-        except Exception:
-            return {}
-    return {"version": 1, "presets": {}}
 
 
 def _atomic_write_yaml(path: Path, data: dict[str, Any]) -> bool:
@@ -165,12 +185,11 @@ def _atomic_write_yaml(path: Path, data: dict[str, Any]) -> bool:
                 fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
         temp_path.replace(path)
-        logger.info(f"Saved preset config for metrics to {path}")
+        logger.info(f"Saved preset config to {path}")
         return True
 
     except Exception as e:
         logger.error(f"Failed to write preset YAML: {e}")
-        # Clean up temp file
         import contextlib
 
         with contextlib.suppress(Exception):
