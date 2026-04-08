@@ -11,6 +11,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 # ============================================
 # Database Configuration
@@ -38,6 +39,17 @@ if ENVIRONMENT == "production":
         pool_pre_ping=True,  # Verify connections before using
         pool_size=5,
         max_overflow=10,
+        echo=False
+    )
+elif os.getenv("TESTING"):
+    # In-memory SQLite for tests — StaticPool shares one connection so all
+    # sessions see the same data (default :memory: creates a separate DB
+    # per connection).  Eliminates "database is locked" errors caused by
+    # concurrent writes to an on-disk file.
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
         echo=False
     )
 else:

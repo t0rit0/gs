@@ -104,8 +104,9 @@ def db_session():
     Function-scoped database session
 
     Each test gets a clean session with automatic rollback.
+    Uses in-memory SQLite (set by tests/conftest.py) to avoid locking.
     """
-    # Create all tables
+    # Create all tables (in-memory DB is empty at start of each test run)
     Base.metadata.create_all(bind=engine)
 
     # Create session
@@ -127,23 +128,16 @@ def clean_db(db_session):
     Clean database with test data
 
     Deletes all existing data and provides a clean database.
-    Note: This can cause SQLite locks in concurrent tests.
-    Uses try/except to handle database lock errors gracefully.
+    Uses in-memory SQLite, so no locking issues.
     """
-    # Try to clean up existing data
-    try:
-        # Close any existing transactions
-        db_session.rollback()
+    # Clean up existing data
+    db_session.rollback()
 
-        # Delete data in specific order to handle foreign keys
-        db_session.query(Message).delete(synchronize_session=False)
-        db_session.query(Conversation).delete(synchronize_session=False)
-        db_session.query(Patient).delete(synchronize_session=False)
-        db_session.commit()
-    except Exception as e:
-        # If cleanup fails due to lock, just rollback and continue
-        # The test will still work with the existing data
-        db_session.rollback()
+    # Delete data in specific order to handle foreign keys
+    db_session.query(Message).delete(synchronize_session=False)
+    db_session.query(Conversation).delete(synchronize_session=False)
+    db_session.query(Patient).delete(synchronize_session=False)
+    db_session.commit()
 
     yield db_session
 

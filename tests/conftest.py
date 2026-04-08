@@ -3,9 +3,14 @@ Pytest configuration and shared fixtures
 
 Provides database sessions and test data fixtures for all tests.
 """
+import os
 import sys
 from pathlib import Path
 import pytest
+
+# Must be set BEFORE importing backend.database.base so that the engine
+# is created as an in-memory SQLite (see backend/database/base.py).
+os.environ.setdefault("TESTING", "1")
 
 # Add project root to path
 project_root = Path(__file__).parent.parent

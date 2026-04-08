@@ -9,6 +9,7 @@ import logging
 from typing import Optional, Dict, Any, Tuple
 import uuid
 import time
+import asyncio
 
 from langgraph.graph import StateGraph, END
 from langchain_openai import ChatOpenAI
@@ -228,11 +229,22 @@ Requirements:
 
 Your question:"""
 
-        response = await self.llm.ainvoke([HumanMessage(content=prompt)])
-        elapsed = time.time() - start_time
-        result = response.content.strip()
-        logger.debug(f"Conversational question generated in {elapsed:.2f}s: {result[:80]}...")
-        return result
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                response = await self.llm.ainvoke([HumanMessage(content=prompt)])
+                elapsed = time.time() - start_time
+                result = response.content.strip()
+                logger.debug(f"Conversational question generated in {elapsed:.2f}s: {result[:80]}...")
+                return result
+            except (TypeError, ValueError) as e:
+                # LLM API may return null choices (e.g. content moderation, rate limit)
+                if attempt < max_retries - 1:
+                    logger.warning(f"LLM returned empty response (attempt {attempt + 1}/{max_retries}): {e}")
+                    await asyncio.sleep(1 * (attempt + 1))
+                else:
+                    logger.error(f"LLM returned empty response after {max_retries} retries: {e}")
+                    raise
 
     async def _agent_node(self, state: MainAgentState) -> Dict[str, Any]:
         """
@@ -319,10 +331,21 @@ Your question:"""
         # Analyze intent using LLM (reuse self.llm for consistency)
         logger.debug(f"[conv:{conversation_id[:8]}] Analyzing user intent: {user_message[:50]}...")
         intent_start = time.time()
-        intent_response = await self.llm.ainvoke([
-            SystemMessage(content=self.INTENT_ANALYSIS_PROMPT),
-            HumanMessage(content=f"User message: {user_message}\nCurrent accomplish state: {state.get('accomplish', False)}")
-        ])
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                intent_response = await self.llm.ainvoke([
+                    SystemMessage(content=self.INTENT_ANALYSIS_PROMPT),
+                    HumanMessage(content=f"User message: {user_message}\nCurrent accomplish state: {state.get('accomplish', False)}")
+                ])
+                break
+            except (TypeError, ValueError) as e:
+                if attempt < max_retries - 1:
+                    logger.warning(f"Intent analysis LLM empty response (attempt {attempt + 1}/{max_retries}): {e}")
+                    await asyncio.sleep(1 * (attempt + 1))
+                else:
+                    logger.error(f"Intent analysis failed after {max_retries} retries: {e}")
+                    raise
         intent_elapsed = time.time() - intent_start
 
         intent = intent_response.content.strip().lower()
