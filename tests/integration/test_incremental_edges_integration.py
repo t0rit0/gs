@@ -14,18 +14,16 @@
     @pytest.mark.integration - 集成测试标记
     @pytest.mark.slow - 慢速测试标记（因为需要调用 API）
 """
+import networkx as nx
 import pytest
-import os
-from pathlib import Path
 
-# 检查是否配置了 API key
-API_KEY = os.getenv("OPENAI_API_KEY")
-BASE_URL = os.getenv("OPENAI_BASE_URL")
+from drhyper.config.settings import ConfigManager
+from drhyper.utils.llm_loader import load_chat_model
 
 # 如果没有配置 API key，跳过所有测试
 pytestmark = pytest.mark.skipif(
-    not API_KEY,
-    reason="需要 OPENAI_API_KEY 环境变量"
+    not ConfigManager().graph_llm.api_key,
+    reason="需要配置 API key"
 )
 
 
@@ -35,23 +33,26 @@ class TestIncrementalEdgesIntegration:
     @pytest.fixture
     def real_entity_graph(self):
         """创建使用真实 LLM 的 EntityGraph 实例"""
-        from langchain_openai import ChatOpenAI
         from drhyper.core.graph import EntityGraph
-        import networkx as nx
 
-        # 创建真实的 LLM 模型
-        graph_model = ChatOpenAI(
-            model="qwen3.5-plus",  # 或你的模型
-            api_key=API_KEY,
-            base_url=BASE_URL,
-            temperature=0.7
+        config = ConfigManager()
+
+        graph_model = load_chat_model(
+            provider=config.graph_llm.provider,
+            model_name=config.graph_llm.model,
+            api_key=config.graph_llm.api_key,
+            base_url=config.graph_llm.base_url,
+            temperature=config.graph_llm.temperature,
+            max_tokens=config.graph_llm.max_tokens,
         )
 
-        conv_model = ChatOpenAI(
-            model="qwen3.5-plus",
-            api_key=API_KEY,
-            base_url=BASE_URL,
-            temperature=0.7
+        conv_model = load_chat_model(
+            provider=config.conversation_llm.provider,
+            model_name=config.conversation_llm.model,
+            api_key=config.conversation_llm.api_key,
+            base_url=config.conversation_llm.base_url,
+            temperature=config.conversation_llm.temperature,
+            max_tokens=config.conversation_llm.max_tokens,
         )
 
         # 创建 EntityGraph
