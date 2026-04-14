@@ -25,10 +25,15 @@ class BackendClient:
                 **kwargs
             )
             response.raise_for_status()
+            if not response.content:
+                return {}
             return response.json()
         except requests.exceptions.HTTPError as e:
             if e.response is not None:
-                error_detail = e.response.json().get("detail", str(e))
+                try:
+                    error_detail = e.response.json().get("detail", str(e))
+                except Exception:
+                    error_detail = e.response.text or str(e)
                 raise Exception(error_detail) from e
             raise Exception(str(e)) from e
         except requests.exceptions.RequestException as e:
@@ -291,7 +296,8 @@ class BackendClient:
     def agent_chat(
         self,
         conversation_id: str,
-        message: str
+        message: str,
+        images: list[str] | None = None
     ) -> dict[str, Any]:
         """
         Send message to MainAgent
@@ -299,11 +305,14 @@ class BackendClient:
         Args:
             conversation_id: Conversation ID
             message: User message
+            images: Optional list of base64-encoded images (data URI format)
 
         Returns:
             Chat response with ai_message, accomplish, report fields
         """
         payload = {"message": message}
+        if images:
+            payload["images"] = images
         return self._request(
             "POST",
             f"/api/conversations/{conversation_id}/agent-chat",

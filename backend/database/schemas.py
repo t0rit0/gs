@@ -241,12 +241,30 @@ class ConversationQueryParams(BaseModel):
 # ============================================
 
 class HealthMetricRecord(BaseModel):
-    """Schema for health metric records"""
+    """Schema for health metric records (used in Patient JSON field)"""
     metric_name: str = Field(..., description="Metric name (e.g., '收缩压')")
     value: float = Field(..., description="Measured value")
     unit: str = Field(..., description="Unit of measurement (e.g., 'mmHg')")
     recorded_at: datetime = Field(default_factory=datetime.now, description="Recording time")
     notes: Optional[str] = Field(None, description="Additional notes")
+
+
+class HealthMetricRecordCreate(BaseModel):
+    """Schema for creating a health metric record (ORM table)"""
+    patient_id: str = Field(..., description="Associated patient ID")
+    metric_name: str = Field(..., description="Metric name (e.g., 'Blood Pressure')")
+    metric_category: Optional[str] = Field(None, description="Category (vital-signs, laboratory)")
+    value_numeric: Optional[float] = Field(None, description="Numeric value")
+    value_string: Optional[str] = Field(None, description="String value")
+    value_json: Optional[Dict[str, Any]] = Field(None, description="JSON value")
+    component_1_name: Optional[str] = Field(None, description="Component 1 name (e.g., 'Systolic')")
+    component_1_value: Optional[float] = Field(None, description="Component 1 value")
+    component_2_name: Optional[str] = Field(None, description="Component 2 name (e.g., 'Diastolic')")
+    component_2_value: Optional[float] = Field(None, description="Component 2 value")
+    unit: Optional[str] = Field(None, description="Unit of measurement")
+    source: Optional[str] = Field(None, description="Data source")
+    context: Optional[str] = Field(None, description="Additional context")
+    measured_at: datetime = Field(..., description="When measurement was taken")
 
 
 class MedicalHistoryRecord(BaseModel):

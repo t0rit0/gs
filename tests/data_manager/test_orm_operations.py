@@ -57,9 +57,9 @@ result["output"] = {{"name": patient.name, "age": patient.age}}
 
         code = """
 # Use the auto-created sandbox for database operations
-patients = patient_crud.list_all(sandbox)
+patients, total = patient_crud.list_all(sandbox)
 names = [p.name for p in patients]
-result["output"] = f"Found {{len(names)}} patients: {{names}}"
+result["output"] = f"Found {{len(names)}} patients (total: {{total}}): {{names}}"
 """
 
         output = query_database(code)
@@ -80,9 +80,9 @@ result["output"] = f"Found {{len(names)}} patients: {{names}}"
 
         code = """
 # Use the auto-created sandbox for database operations
-patients = patient_crud.list_all(sandbox)
+patients, total = patient_crud.list_all(sandbox)
 filtered = [p for p in patients if p.age > 30]
-result["output"] = f"Found {{len(filtered)}} patients over 30"
+result["output"] = f"Found {{len(filtered)}} patients over 30 (total: {{total}})"
 """
 
         output = query_database(code)
@@ -103,7 +103,7 @@ result["output"] = f"Found {{len(filtered)}} patients over 30"
 
         code = """
 # Use the auto-created sandbox for database operations
-patients = patient_crud.list_all(sandbox)
+patients, total = patient_crud.list_all(sandbox)
 matching = [p for p in patients if "Test" in p.name]
 result["output"] = f"Found {{len(matching)}} patients with 'Test' in name"
 """
@@ -512,12 +512,9 @@ sandbox.commit()  # Intercepted by sandbox
 sandbox.flush()
 
 # Query both (from sandbox)
-all_patients = patient_crud.list_all(sandbox)
-result["output"] = {{
-    "total": len(all_patients),
-    "names": [p.name for p in all_patients if "multi-test" in p.patient_id],
-    "pending_ops": len(sandbox.operations)
-}}
+all_patients, total = patient_crud.list_all(sandbox)
+names = [p.name for p in all_patients if "multi-test" in p.patient_id]
+result["output"] = f"Created {len(sandbox.operations)} operations, found {len(names)} test patients: {names}"
 """
 
         output = query_database(code)
@@ -537,7 +534,7 @@ result["output"] = {{
 
         code = """
 # Use the auto-created sandbox for read operations
-patients = patient_crud.list_all(sandbox)
+patients, total = patient_crud.list_all(sandbox)
 
 young = [p for p in patients if p.age < 30]
 middle_aged = [p for p in patients if 30 <= p.age < 50]
@@ -614,8 +611,8 @@ class TestORMCodeGeneration:
         code = """
 # Use the auto-created sandbox for database operations
 # Verify patient_crud is available
-patients = patient_crud.list_all(sandbox)
-result["output"] = f"Found {{len(patients)}} patients using patient_crud"
+patients, total = patient_crud.list_all(sandbox)
+result["output"] = f"Found {{total}} patients using patient_crud"
 """
 
         output = query_database(code)

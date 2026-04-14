@@ -17,7 +17,6 @@ Usage:
     approved_result = agent.execute_pending(result["operation_id"])
 """
 
-import logging
 from typing import Any
 
 from smolagents import OpenAIModel, ToolCallingAgent, tool
@@ -25,12 +24,27 @@ from smolagents import OpenAIModel, ToolCallingAgent, tool
 from backend.agents.orm_helpers import get_custom_instructions
 from backend.config.config_manager import get_config
 from backend.database.base import SessionLocal
-from backend.database.crud import patient_crud
-from backend.database.models import Conversation, Message, Patient
+from backend.database.crud import (
+    doctor_crud,
+    health_metric_record_crud,
+    medication_card_crud,
+    medication_schedule_crud,
+    patient_crud,
+    report_crud,
+)
+from backend.database.models import (
+    Doctor,
+    HealthMetricRecord,
+    MedicalReport,
+    MedicationCard,
+    MedicationSchedule,
+    Patient,
+)
 from backend.database.schemas import PatientCreate, PatientUpdate
 from backend.services.sandbox_session import SandboxSession
+from drhyper.utils.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============================================
@@ -102,9 +116,10 @@ def query_database(code: str, conversation_id: str = "auto") -> str:
     - Use SandboxSessionManager.approve_and_execute_all() to commit
 
     The code will have access to:
-    - sandbox: SandboxSession for all operations (managed by SandboxSessionManager)
-    - Patient, Conversation, Message: ORM models
-    - patient_crud: Patient CRUD operations (uses sandbox automatically)
+    - sandbox: SandboxSession for all operations
+    - ORM models: Patient, MedicalReport, HealthMetricRecord, MedicationCard, MedicationSchedule, Doctor
+    - CRUD objects: patient_crud, report_crud, health_metric_record_crud, medication_card_crud, medication_schedule_crud, doctor_crud
+    - Schemas: PatientCreate, PatientUpdate
 
     SECURITY RESTRICTIONS:
     - Direct SessionLocal() usage is BLOCKED
@@ -153,16 +168,23 @@ def query_database(code: str, conversation_id: str = "auto") -> str:
     try:
         # Create execution environment with sandbox (NOT SessionLocal)
         exec_globals = {
-            # EXPOSE: Sandbox session (this is the ONLY way to access DB)
+            # Sandbox session (ONLY way to access DB)
             "sandbox": sandbox,
-            "SandboxSession": SandboxSession,  # For reference, but sandbox is pre-created
-            # Models (read-only access)
+            "SandboxSession": SandboxSession,
+            # ORM Models (Conversation, Message NOT exposed — blocked tables)
             "Patient": Patient,
-            "Conversation": Conversation,
-            "Message": Message,
-            # NOTE: SessionLocal is NOT exposed - prevents direct access
-            # CRUD operations (they will use the sandbox)
+            "MedicalReport": MedicalReport,
+            "HealthMetricRecord": HealthMetricRecord,
+            "MedicationCard": MedicationCard,
+            "MedicationSchedule": MedicationSchedule,
+            "Doctor": Doctor,
+            # CRUD operations (conversation_crud, message_crud NOT exposed)
             "patient_crud": patient_crud,
+            "report_crud": report_crud,
+            "health_metric_record_crud": health_metric_record_crud,
+            "medication_card_crud": medication_card_crud,
+            "medication_schedule_crud": medication_schedule_crud,
+            "doctor_crud": doctor_crud,
             # Schemas
             "PatientCreate": PatientCreate,
             "PatientUpdate": PatientUpdate,
@@ -290,17 +312,18 @@ class DataManagerCodeAgent:
             # Use return_full_result=True to get complete RunResult
             run_result = self.agent.run(user_request, return_full_result=True)
 
-            # Build result dictionary with only final_answer and logs
+            # Build result dictionary
+            # RunResult fields: output, state, steps, token_usage, timing
             result = {
-                "success": True,
-                "final_answer": run_result.final_answer if hasattr(run_result, 'final_answer') else str(run_result),
-                "logs": run_result.logs if hasattr(run_result, 'logs') else ""
+                "success": run_result.state == "success",
+                "final_answer": str(run_result.output) if run_result.output else "No result",
+                "logs": str(run_result.steps) if run_result.steps else ""
             }
 
-            # Check for errors
-            if hasattr(run_result, 'error') and run_result.error:
+            # Check for max_steps_error state
+            if run_result.state == "max_steps_error":
                 result["success"] = False
-                result["error"] = run_result.error
+                result["error"] = "Agent reached maximum steps without producing a result"
 
             logger.info("Request processed successfully")
             return result

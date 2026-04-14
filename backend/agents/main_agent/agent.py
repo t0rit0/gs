@@ -6,6 +6,7 @@ Uses LangGraph StateGraph with checkpointer for multi-user state management.
 """
 
 import logging
+import re
 from typing import Optional, Dict, Any, Tuple
 import uuid
 import time
@@ -47,7 +48,10 @@ Choose one of the following intents:
 - "continue_conversation": Greetings, goodbyes, thank you, or other non-medical conversational messages
   Examples: "Hello", "Thank you", "Goodbye"
 
-Return ONLY the intent name."""
+You MUST respond with XML in this exact format:
+<intent>your_chosen_intent</intent>
+
+Where your_chosen_intent is exactly one of: database_query, diagnostic_question, continue_conversation"""
 
     def __init__(self, config_path: Optional[str] = None):
         """
@@ -319,10 +323,9 @@ Your question:"""
         if not user_message:
             # No user message yet - check if this is the initial start
             if len(state.get("messages", [])) == 0:
-                # Initial start - route to get_question_tool to get first question
-                # Don't generate a message, let get_question_tool handle it
-                logger.debug(f"[conv:{conversation_id[:8]}] Initial start, routing to get_question_tool")
-                return {"_route": "get_question_tool"}
+                # Initial start - no greeting, wait for user to speak first
+                logger.debug(f"[conv:{conversation_id[:8]}] Initial start, waiting for user message")
+                return {"_route": END}
             else:
                 # We have messages but no human message - should END to show AI message
                 logger.debug(f"[conv:{conversation_id[:8]}] No user message, ending to show AI message")
@@ -348,7 +351,19 @@ Your question:"""
                     raise
         intent_elapsed = time.time() - intent_start
 
-        intent = intent_response.content.strip().lower()
+        # Extract intent from XML-tagged LLM response
+        raw = intent_response.content.strip()
+        valid_intents = {"database_query", "diagnostic_question", "continue_conversation"}
+        intent = "continue_conversation"  # default fallback
+        match = re.search(r"<intent>(.*?)</intent>", raw, re.IGNORECASE | re.DOTALL)
+        if match:
+            extracted = match.group(1).strip().lower()
+            if extracted in valid_intents:
+                intent = extracted
+            else:
+                logger.warning(f"[conv:{conversation_id[:8]}] Unknown intent in XML: {extracted}, falling back to {intent}")
+        else:
+            logger.warning(f"[conv:{conversation_id[:8]}] No <intent> tag found in response, falling back to {intent}")
         logger.info(f"[conv:{conversation_id[:8]}] Detected intent: {intent} (in {intent_elapsed:.2f}s)")
         log_event(logger, "INTENT_DETECTED", f"Intent: {intent}", 
                  extra_data={"conversation_id": conversation_id, "intent": intent, "latency_ms": intent_elapsed * 1000})
@@ -451,7 +466,7 @@ Your question:"""
         conversation_id: str,
         patient_id: str,
         target: str = "Hypertension diagnosis"
-    ) -> str:
+    ) -> str | None:
         """
         Start new diagnostic conversation
 
@@ -461,7 +476,7 @@ Your question:"""
             target: Diagnostic target (default: "Hypertension diagnosis")
 
         Returns:
-            First AI message to the user
+            None (no welcome message - user sends the first message)
         """
         logger.info("=" * 60)
         logger.info(f"Starting conversation: {conversation_id} for patient: {patient_id}")
@@ -471,19 +486,7 @@ Your question:"""
         
         start_time = time.time()
 
-        # Get or create EntityGraph via manager (pre-loads into cache)
-        logger.debug(f"Creating EntityGraph for conversation {conversation_id[:8]}")
-        entity_graph = await self.entity_graph_manager.async_get_or_create(
-            conversation_id=conversation_id,
-            patient_id=patient_id,
-            target=target
-        )
-
-        if not entity_graph:
-            logger.error("Failed to create EntityGraph")
-            return "I apologize, but I'm having trouble starting the conversation."
-
-        # Create initial state (NO entity_graph in state!)
+        # Create initial state for checkpointer (EntityGraph created lazily on first use)
         config = {"configurable": {"thread_id": conversation_id}}
         initial_state: MainAgentState = {
             "messages": [],
@@ -494,23 +497,17 @@ Your question:"""
             "last_hint": ""
         }
 
-        # Invoke graph to get first message
-        logger.debug("Invoking LangGraph for first message")
+        # Invoke graph to initialize checkpointer state (no AI message generated)
+        logger.debug("Invoking LangGraph to initialize state")
         result = await self.graph.ainvoke(initial_state, config)
-        
-        elapsed = time.time() - start_time
-        logger.info(f"First message generated in {elapsed:.2f}s")
 
-        # Extract first message
-        if result.get("messages"):
-            first_message = result["messages"][-1].content
-            logger.info(f"First message: {first_message[:100]}...")
-            log_event(logger, "FIRST_MESSAGE", f"First message: {first_message[:50]}...",
-                     extra_data={"conversation_id": conversation_id, "latency_ms": elapsed * 1000})
-            return first_message
-        else:
-            logger.error("No messages returned from graph")
-            return "I apologize, but I'm having trouble starting the conversation. Please try again."
+        elapsed = time.time() - start_time
+        logger.info(f"Conversation initialized in {elapsed:.2f}s (no welcome message)")
+
+        # No first message - user will send the first message
+        log_event(logger, "CONVERSATION_INITIALIZED", "Conversation initialized, waiting for user",
+                 extra_data={"conversation_id": conversation_id, "latency_ms": elapsed * 1000})
+        return None
 
     async def aprocess_message(
         self,

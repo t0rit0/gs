@@ -94,6 +94,10 @@ def initialize_session_state():
     if 'current_page' not in st.session_state:
         st.session_state.current_page = "chat"
 
+    # Conversation status (active / completed / abandoned)
+    if 'conversation_status' not in st.session_state:
+        st.session_state.conversation_status = None
+
     # Selected patient for viewing conversations (in sidebar)
     if 'selected_patient_for_conversations' not in st.session_state:
         st.session_state.selected_patient_for_conversations = None
@@ -117,6 +121,7 @@ def reset_current_conversation():
     st.session_state.current_patient_id = None
     st.session_state.messages = []
     st.session_state.current_patient_info = {}
+    st.session_state.conversation_status = None
     # Reset image panel states
     st.session_state.image_panel_open = False
     st.session_state.uploaded_image = None
@@ -126,13 +131,16 @@ def reset_current_conversation():
     # Reset report approval states
     st.session_state.pending_report = None
     st.session_state.pending_operations = None
+    # Clear URL param so refresh doesn't try to restore
+    st.query_params.pop("conv", None)
 
 
-def load_conversation(conversation_id: str, messages: list[dict], patient_info: dict):
+def load_conversation(conversation_id: str, messages: list[dict], patient_info: dict, status: str = "active"):
     """Load a conversation into session state"""
     st.session_state.current_conversation_id = conversation_id
     st.session_state.messages = messages
     st.session_state.current_patient_info = patient_info
+    st.session_state.conversation_status = status
     if patient_info:
         st.session_state.current_patient_id = patient_info.get('patient_id')
 
@@ -343,12 +351,45 @@ def display_analysis_report(report: dict | None):
             st.json(report)
 
 
-def display_report_approval_ui(report: str, conversation_id: str, patient_id: str):
+def parse_report_sections(report_md: str) -> tuple[dict, str]:
+    """Parse a markdown report into sections, separating the medication XML block.
+
+    Returns:
+        (sections_dict, medication_xml) where sections_dict maps section titles
+        to their markdown content, and medication_xml is the raw ---MEDICATIONS--- block.
     """
-    Display the report approval interface after report is generated.
+    medication_xml = ""
+    report_body = report_md
+
+    # Separate medication XML block
+    med_separator = "---MEDICATIONS---"
+    if med_separator in report_body:
+        parts = report_body.split(med_separator, 1)
+        report_body = parts[0].rstrip()
+        medication_xml = med_separator + parts[1]
+
+    # Split by ## headers
+    sections = {}
+    parts = report_body.split("\n## ")
+
+    # First part is the title (before any ## section)
+    if parts:
+        parts.pop(0)
+
+    for part in parts:
+        lines = part.split("\n", 1)
+        title = lines[0].strip()
+        content = lines[1].strip() if len(lines) > 1 else ""
+        sections[title] = content
+
+    return sections, medication_xml
+
+
+def display_report_approval_ui(report: str, conversation_id: str, patient_id: str):
+    """Display the report approval interface with structured, human-readable sections.
 
     Shows:
-    - Report content (single editable markdown text area)
+    - Report sections rendered as formatted markdown (read-only)
     - Approve/Reject buttons
     - Notes input for doctor's comments
 
@@ -357,69 +398,59 @@ def display_report_approval_ui(report: str, conversation_id: str, patient_id: st
         conversation_id: Current conversation ID
         patient_id: Current patient ID
     """
+    sections, _medication_xml = parse_report_sections(report)
+
     st.markdown("---")
     st.markdown("### 📋 诊断报告 / Diagnostic Report")
     st.info("请审核以下报告内容，批准后将保存为病历记录。/ Please review and approve to save as medical record.")
     st.markdown("---")
 
-    # Display report in editable form
-    with st.form("report_approval_form"):
-        # Single editable text area for the full report
-        edited_report = st.text_area(
-            "报告内容 / Report Content",
-            value=report,
-            height=400,
-            help="Edit the report content before approving"
+    # Display each section as rendered markdown
+    for title, content in sections.items():
+        # Determine if expanded by default (key sections expanded, others collapsed)
+        expanded = any(
+            kw in title for kw in ["概要", "Summary", "主要发现", "Key Findings", "建议", "Recommendation"]
+        )
+        with st.expander(f"**{title}**", expanded=expanded):
+            st.markdown(content)
+
+    st.markdown("---")
+
+    # Notes and action buttons
+    notes = st.text_area(
+        "批注 / Notes",
+        placeholder="添加您的批注（可选）/ Add your notes (optional)...",
+        height=68
+    )
+
+    col1, col2, _ = st.columns([1, 1, 1])
+
+    with col1:
+        approve_btn = st.button(
+            "✅ 批准保存 / Approve",
+            type="primary",
+            use_container_width=True
         )
 
-        # Notes for approval/rejection
-        notes = st.text_area(
-            "批注 / Notes",
-            placeholder="添加您的批注（可选）/ Add your notes (optional)...",
-            height=68
+    with col2:
+        reject_btn = st.button(
+            "❌ 拒绝 / Reject",
+            type="secondary",
+            use_container_width=True
         )
-
-        st.markdown("---")
-
-        # Action buttons
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            approve_btn = st.form_submit_button(
-                "✅ 批准保存 / Approve",
-                type="primary",
-                use_container_width=True
-            )
-
-        with col2:
-            reject_btn = st.form_submit_button(
-                "❌ 拒绝 / Reject",
-                type="secondary",
-                use_container_width=True
-            )
-
-        with col3:
-            modify_btn = st.form_submit_button(
-                "✏️ 修改后批准 / Modify & Approve",
-                type="secondary",
-                use_container_width=True
-            )
 
     # Handle button actions
     client = st.session_state.backend_client
 
     if approve_btn:
         try:
-            # Create report with the full markdown content
-            report_data = {
-                "full_report": report
-            }
-
-            # Create report
+            report_data = {"full_report": report}
             client.create_report(conversation_id, patient_id, report_data)
 
-            # Approve report
-            result = client.approve_report(conversation_id, approved=True, notes=notes if notes.strip() else None)
+            result = client.approve_report(
+                conversation_id, approved=True,
+                notes=notes if notes.strip() else None
+            )
 
             # Store pending medications if returned
             if result and "pending_medications" in result and result["pending_medications"]:
@@ -436,14 +467,13 @@ def display_report_approval_ui(report: str, conversation_id: str, patient_id: st
 
     elif reject_btn:
         try:
-            # Create report first (will be in rejected status)
-            report_data = {
-                "full_report": report
-            }
+            report_data = {"full_report": report}
             client.create_report(conversation_id, patient_id, report_data)
 
-            # Reject report
-            result = client.approve_report(conversation_id, approved=False, notes=notes if notes.strip() else None)
+            client.approve_report(
+                conversation_id, approved=False,
+                notes=notes if notes.strip() else None
+            )
 
             st.warning("⚠️ 报告已拒绝 / Report rejected")
             st.session_state.pending_report = None
@@ -451,32 +481,6 @@ def display_report_approval_ui(report: str, conversation_id: str, patient_id: st
 
         except Exception as e:
             st.error(f"拒绝失败 / Rejection failed: {str(e)}")
-
-    elif modify_btn:
-        try:
-            # Create report with modified content, then approve
-            report_data = {
-                "full_report": edited_report
-            }
-
-            # Create report
-            client.create_report(conversation_id, patient_id, report_data)
-
-            # Approve report
-            result = client.approve_report(conversation_id, approved=True, notes=notes if notes.strip() else None)
-
-            # Store pending medications if returned
-            if result and "pending_medications" in result and result["pending_medications"]:
-                st.session_state.pending_medications = result["pending_medications"]
-                st.session_state.pending_med_conversation_id = conversation_id
-                st.session_state.pending_med_patient_id = patient_id
-
-            st.success("✅ 报告已修改并批准 / Report modified and approved")
-            st.session_state.pending_report = None
-            st.rerun()
-
-        except Exception as e:
-            st.error(f"修改批准失败 / Modification failed: {str(e)}")
 
 
 def display_pending_operations_ui(pending_operations: list, conversation_id: str):

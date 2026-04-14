@@ -100,6 +100,18 @@ def get_model_description(model_class) -> str:
     return f"{readable_name} Model"
 
 
+_CRUD_NAME_MAP = {
+    "Patient": "patient_crud",
+    "Conversation": "conversation_crud",
+    "Message": "message_crud",
+    "MedicalReport": "report_crud",
+    "HealthMetricRecord": "health_metric_record_crud",
+    "MedicationCard": "medication_card_crud",
+    "MedicationSchedule": "medication_schedule_crud",
+    "Doctor": "doctor_crud",
+}
+
+
 def get_crud_instance_name(model_class) -> str:
     """
     Get the CRUD instance variable name for a model
@@ -108,11 +120,12 @@ def get_crud_instance_name(model_class) -> str:
         model_class: SQLAlchemy model class
 
     Returns:
-        Name of the CRUD instance variable (e.g., "patient_crud")
+        Name of the CRUD instance variable (e.g., "patient_crud", "report_crud")
     """
-    model_name = model_class.__name__
-    # Convert Patient -> patient_crud, Conversation -> conversation_crud
-    return f"{model_name.lower()}_crud"
+    if model_class.__name__ in _CRUD_NAME_MAP:
+        return _CRUD_NAME_MAP[model_class.__name__]
+    import re
+    return f"{re.sub(r'(?<!^)(?=[A-Z])', '_', model_class.__name__).lower()}_crud"
 
 def get_model_field_info(model_class) -> Dict[str, str]:
     """

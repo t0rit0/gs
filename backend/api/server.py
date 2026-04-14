@@ -22,7 +22,6 @@ from backend.database.base import get_db
 from backend.database.schemas import (
     ConversationResponse,
     ConversationUpdate,
-    MessageResponse,
     PatientCreate,
     PatientResponse,
     PatientUpdate,
@@ -376,7 +375,6 @@ async def get_conversation(
 
 @app.get(
     "/api/conversations/{conversation_id}/messages",
-    response_model=list[MessageResponse],
     tags=["Conversations"]
 )
 async def get_conversation_messages(
@@ -481,10 +479,10 @@ async def get_main_agent():
         _main_agent_instance = await MainAgent.create()
         logger.info("MainAgent singleton initialized")
 
-        # Wire agent to MessageHistoryService
+        # Wire checkpointer to MessageHistoryService
         from backend.services.message_history import message_history_service
-        message_history_service.set_agent(_main_agent_instance)
-        logger.info("MessageHistoryService wired to MainAgent")
+        message_history_service.set_checkpointer(_main_agent_instance.checkpointer)
+        logger.info("MessageHistoryService wired to checkpointer")
 
     return _main_agent_instance
 
@@ -499,12 +497,13 @@ class AgentConversationResponse(BaseModel):
     """Create agent conversation response"""
     conversation_id: str
     patient_id: str
-    first_message: str
+    first_message: str | None = None
 
 
 class AgentChatRequest(BaseModel):
     """Agent chat request"""
     message: str
+    images: list[str] | None = None  # base64-encoded images (data URI format)
 
 
 class AgentChatResponse(BaseModel):
@@ -618,10 +617,13 @@ async def agent_chat(
     db: Session = Depends(get_db)
 ):
     """
-    Send message to MainAgent
+    Send message to MainAgent (supports optional image preprocessing)
+
+    If images are included, they are analyzed by DrHyper's ImageAnalyzer
+    before the enhanced text is passed to MainAgent.
 
     State is automatically loaded/saved via thread_id by checkpointer.
-    No manual state management required.
+    No manual state management required for MainAgent.
 
     Returns AI response along with:
     - accomplish: Whether data collection is complete
@@ -630,7 +632,9 @@ async def agent_chat(
     """
     try:
         # Verify conversation exists
-        from backend.database.crud import conversation_crud
+        from backend.database.crud import conversation_crud, message_crud
+        from backend.database.schemas import MessageCreate
+        from backend.services.image_preprocessor import image_preprocessor
 
         conv = conversation_crud.get(db, conversation_id)
         if not conv:
@@ -639,16 +643,55 @@ async def agent_chat(
         # Get MainAgent instance
         agent = await get_main_agent()
 
-        # Process message via MainAgent
+        # ---- Image preprocessing (if images provided) ----
+        enhanced_message = request.message
+        image_analysis_meta = {}
+        saved_image_paths = []
+
+        if request.images:
+            # Determine tentative message_id for file naming
+            existing_msg_count = message_crud.count_by_conversation(db, conversation_id)
+            tentative_msg_id = existing_msg_count + 1
+
+            result = await image_preprocessor.preprocess(
+                images=request.images,
+                user_message=request.message,
+                conversation_id=conversation_id,
+                message_id=tentative_msg_id
+            )
+            enhanced_message = result.enhanced_message
+            saved_image_paths = result.saved_image_paths
+            image_analysis_meta = result.image_analysis
+
+        # Process message via MainAgent (only sees text)
         ai_message, accomplish, report = await agent.aprocess_message(
             conversation_id=conversation_id,
-            user_message=request.message
+            user_message=enhanced_message
         )
 
-        # Messages are automatically saved by LangGraph checkpointer - no manual write needed
+        # Persist user message with image metadata to DB
+        # (checkpointer stores the enhanced message separately in LangGraph state)
+        if request.images:
+            message_crud.create(db, MessageCreate(
+                conversation_id=conversation_id,
+                role="human",
+                content=request.message,  # Store original message, not enhanced
+                image_paths=saved_image_paths,
+                message_metadata={
+                    "image_analysis": image_analysis_meta,
+                    "was_preprocessed": True,
+                }
+            ))
 
         # Check for pending operations
         has_pending = agent.has_pending_operations(conversation_id)
+
+        # Update conversation status when diagnosis is complete
+        if accomplish:
+            from backend.database.crud import conversation_crud
+            from backend.database.schemas import ConversationUpdate
+            conversation_crud.update(db, conversation_id, ConversationUpdate(status="completed"))
+            logger.info(f"Conversation {conversation_id} marked as completed")
 
         logger.info(f"Processed agent message for {conversation_id}, accomplish={accomplish}")
 
@@ -695,6 +738,11 @@ async def end_agent_conversation(
         message, has_pending, pending_ops, report = await agent.end_conversation(
             conversation_id=conversation_id
         )
+
+        # Update conversation status in database
+        from backend.database.crud import conversation_crud
+        from backend.database.schemas import ConversationUpdate
+        conversation_crud.update(db, conversation_id, ConversationUpdate(status="completed"))
 
         logger.info(f"Ended agent conversation {conversation_id}, has_pending={has_pending}")
 

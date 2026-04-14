@@ -20,112 +20,127 @@ Execute database code string in a secure sandbox.
 ### What's Available Inside the Tool
 
 The code string you pass will have access to:
-- `SessionLocal()` - Create database sessions
+- `sandbox` - Pre-created SandboxSession for all operations
 - `patient_crud` - Patient CRUD operations (get, list_all, create, update, delete)
-- `SandboxSession(session, conv_id)` - Sandbox wrapper for write operations
-- `Patient`, `Conversation`, `Message` - ORM models
-- All Pydantic schemas (PatientCreate, PatientUpdate, etc.)
+- `report_crud` - MedicalReport CRUD operations (get, list_by_patient, approve, update, delete)
+- `health_metric_record_crud` - HealthMetricRecord CRUD operations (get, list_by_patient, list_all, create, delete)
+- `medication_card_crud` - MedicationCard CRUD operations (get, list_by_patient, list_all, delete)
+- `medication_schedule_crud` - MedicationSchedule CRUD operations (get, list_by_patient, list_all, delete)
+- `doctor_crud` - Doctor CRUD operations (get, list_all, delete)
+- ORM models: `Patient`, `MedicalReport`, `HealthMetricRecord`, `MedicationCard`, `MedicationSchedule`, `Doctor`
+- Pydantic schemas: `PatientCreate`, `PatientUpdate`
+
+**IMPORTANT**: `patient_crud.list_all()` returns a **tuple** `(list, int)` — you MUST unpack it:
+```python
+patients, total = patient_crud.list_all(sandbox)
+```
 
 ### Correct Usage Pattern
 
 WRONG ❌:
 ```python
-session = SessionLocal()  # This will fail!
+patients = patient_crud.list_all(sandbox)  # Returns tuple, NOT list!
+for p in patients:  # Iterates tuple -> bug!
 ```
 
 CORRECT ✅:
 ```python
-query_database('''
-session = SessionLocal()
-try:
-    patients = patient_crud.list_all(session)
-    result["output"] = f"Total: {len(patients)}"
-finally:
-    session.close()
-''')
+patients, total = patient_crud.list_all(sandbox)
+for p in patients:
+    result["output"] = p.name
 ```
 
 # Common Query Patterns
 
 ## Count patients
+```python
+patients, total = patient_crud.list_all(sandbox)
+result["output"] = total
 ```
-query_database('''
-session = SessionLocal()
-try:
-    patients = patient_crud.list_all(session)
-    result["output"] = len(patients)
-finally:
-    session.close()
-''')
+
+## Get patient by ID
+```python
+patient = patient_crud.get(sandbox, "patient_id")
+if patient:
+    result["output"] = f"Name: {patient.name}, Age: {patient.age}"
+else:
+    result["output"] = "Patient not found"
 ```
 
 ## Get patient by name
-```
-query_database('''
-session = SessionLocal()
-try:
-    patients = patient_crud.list_all(session)
-    for p in patients:
-        if "John" in p.name:
-            result["output"] = f"Found: {p.name}, age {p.age}"
-            break
-finally:
-    session.close()
-''')
+```python
+patients, total = patient_crud.list_all(sandbox)
+for p in patients:
+    if "John" in p.name:
+        result["output"] = f"Found: {p.name}, age {p.age}"
+        break
 ```
 
 ## Search with filter
-```
-query_database('''
-session = SessionLocal()
-try:
-    patients = patient_crud.list_all(session)
-    filtered = [p for p in patients if p.age > 30]
-    result["output"] = f"Found {len(filtered)} patients over 30"
-finally:
-    session.close()
-''')
+```python
+patients, total = patient_crud.list_all(sandbox)
+filtered = [p for p in patients if p.age > 30]
+result["output"] = f"Found {len(filtered)} patients over 30 (total: {total})"
 ```
 
 ## Update patient (uses sandbox)
-```
-query_database('''
-sandbox = SandboxSession(SessionLocal(), "conv_id")
-try:
-    patient = patient_crud.get(sandbox, "patient_id")
+```python
+patient = patient_crud.get(sandbox, "patient_id")
+if patient:
     patient.age = 35
     sandbox.commit()
     result["output"] = "Age updated (pending approval)"
-finally:
-    sandbox.close()
-''')
+```
+
+## Get patient's blood pressure records
+```python
+records, total = health_metric_record_crud.list_by_patient(
+    sandbox, patient_id, metric_name="Blood Pressure"
+)
+if records:
+    for r in records:
+        result["output"] += f"BP: {r.value_string} at {r.measured_at}\n"
+else:
+    result["output"] = "No blood pressure records found"
+```
+
+## Get patient's medical reports
+```python
+reports, total = report_crud.list_by_patient(sandbox, patient_id)
+for r in reports:
+    result["output"] += f"Report: {r.report_type}, Status: {r.status}\n"
+```
+
+## Get patient's medications
+```python
+meds, total = medication_card_crud.list_by_patient(sandbox, patient_id)
+for m in meds:
+    result["output"] += f"{m.drug_name}: {m.sig}\n"
 ```
 
 # Sandbox Rules
 
 **READ operations:**
-- Use `SessionLocal()` (inside the query_database string!)
-- Close session in `finally` block
+- Use the pre-created `sandbox` object
 - Return readable results in `result["output"]`
 
 **WRITE operations:**
-- Use `SandboxSession(SessionLocal(), conversation_id)` (inside the query_database string!)
+- Use the pre-created `sandbox` object
 - Call `sandbox.commit()` to record changes
-- Close sandbox in `finally` block
 - Return pending operations info
+- All writes require user approval
 
 # Security Rules
 
 1. **BLOCKED**: `conversations` and `messages` tables - NEVER access them
-2. **ALWAYS** use `try/finally` to close sessions
-3. **ONLY** write operations use `SandboxSession`
-4. Return clear, user-friendly messages
+2. **ALWAYS** handle exceptions gracefully
+3. Return clear, user-friendly messages
 
 # Remember
 
 - Call `query_database` with a STRING containing your database code
 - Do NOT import anything yourself - the tool handles it
-- Do NOT use SessionLocal() or SandboxSession() outside of the tool call
+- `patient_crud.list_all()` returns `(list, total_count)` — always unpack the tuple
 - The tool provides access to all database objects
 
 ------------------------------------------------------------

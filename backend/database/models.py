@@ -150,6 +150,12 @@ class Conversation(Base):
         cascade="all, delete-orphan",
         order_by="Message.turn_number"
     )
+    medical_report = relationship(
+        "MedicalReport",
+        back_populates="conversation",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
 
     def to_dict(self):
         """Convert model to dictionary"""
@@ -260,7 +266,7 @@ class MedicalReport(Base):
 
     # Relationships
     patient = relationship("Patient", backref="medical_reports")
-    conversation = relationship("Conversation", backref="medical_report", uselist=False)
+    conversation = relationship("Conversation", back_populates="medical_report")
 
     def to_dict(self):
         """Convert model to dictionary"""
@@ -290,7 +296,8 @@ class MedicalReport(Base):
 
 def get_all_models():
     """Get all model classes"""
-    return [Patient, Conversation, Message, MedicalReport]
+    return [Patient, Conversation, Message, MedicalReport,
+            HealthMetricRecord, MedicationCard, MedicationSchedule, Doctor]
 
 
 def get_model_by_tablename(tablename: str):
@@ -299,7 +306,11 @@ def get_model_by_tablename(tablename: str):
         "patients": Patient,
         "conversations": Conversation,
         "messages": Message,
-        "medical_reports": MedicalReport
+        "medical_reports": MedicalReport,
+        "health_metric_records": HealthMetricRecord,
+        "medication_cards": MedicationCard,
+        "medication_schedules": MedicationSchedule,
+        "doctors": Doctor,
     }
     return models_map.get(tablename)
 

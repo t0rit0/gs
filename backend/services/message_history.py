@@ -25,18 +25,21 @@ class MessageHistoryService:
     """
 
     def __init__(self):
-        self._agent = None
+        self._checkpointer = None
 
-    def _get_agent(self):
-        """Lazily obtain MainAgent singleton reference."""
-        if self._agent is None:
-            from backend.api.server import _main_agent_instance
-            self._agent = _main_agent_instance
-        return self._agent
+    async def _get_checkpointer(self):
+        """Get checkpointer directly (independent of MainAgent lifecycle)."""
+        if self._checkpointer is None:
+            try:
+                from backend.services.checkpointer_factory import get_async_checkpointer
+                self._checkpointer = await get_async_checkpointer()
+            except Exception as e:
+                logger.warning(f"Failed to initialize checkpointer: {e}")
+        return self._checkpointer
 
-    def set_agent(self, agent):
-        """Set MainAgent reference directly (called from server.py startup)."""
-        self._agent = agent
+    def set_checkpointer(self, checkpointer):
+        """Set checkpointer reference directly."""
+        self._checkpointer = checkpointer
 
     async def get_messages(self, conversation_id: str) -> list[dict]:
         """
@@ -75,13 +78,13 @@ class MessageHistoryService:
 
         Returns None if not available (so fallback can be used).
         """
-        agent = self._get_agent()
-        if agent is None or agent.checkpointer is None:
+        checkpointer = await self._get_checkpointer()
+        if checkpointer is None:
             return None
 
         try:
             config = {"configurable": {"thread_id": conversation_id}}
-            checkpoint = await agent.checkpointer.aget(config)
+            checkpoint = await checkpointer.aget(config)
 
             if not checkpoint:
                 return None

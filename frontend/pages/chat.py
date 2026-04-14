@@ -176,7 +176,8 @@ def sidebar():
                                                 "timestamp": msg.get("timestamp") or msg.get("created_at")
                                             })
 
-                                        load_conversation(conv_id, display_messages, patient)
+                                        load_conversation(conv_id, display_messages, patient, status=conv.get('status', 'active'))
+                                        st.query_params["conv"] = conv_id
                                         st.rerun()
                                     except Exception as e:
                                         st.error(f"加载对话失败 / Failed to load: {str(e)}")
@@ -294,8 +295,61 @@ def display_thumbnail():
                 st.rerun()
 
 
+def _restore_conversation_from_url():
+    """Restore conversation state from URL query params after page refresh."""
+    conv_id = st.query_params.get("conv")
+    if not conv_id:
+        return
+
+    # Already restored — skip
+    if st.session_state.get("current_conversation_id") == conv_id and st.session_state.get("messages"):
+        return
+
+    client = st.session_state.backend_client
+    try:
+        with st.spinner("正在恢复对话 / Restoring conversation..."):
+            # Fetch conversation details to get patient_id
+            conv = client.get_conversation(conv_id)
+            if not conv:
+                st.query_params.pop("conv", None)
+                return
+
+            patient_id = conv.get("patient_id")
+            if not patient_id:
+                st.query_params.pop("conv", None)
+                return
+
+            # Fetch patient info
+            patient = client.get_patient(patient_id)
+
+            # Fetch messages
+            messages = client.get_conversation_messages(conv_id)
+            display_messages = []
+            for msg in messages:
+                role = msg["role"]
+                if role == "human":
+                    role = "user"
+                elif role == "ai":
+                    role = "assistant"
+                display_messages.append({
+                    "role": role,
+                    "content": msg["content"],
+                    "timestamp": msg.get("timestamp") or msg.get("created_at")
+                })
+
+            load_conversation(conv_id, display_messages, patient, status=conv.get('status', 'active'))
+            # Also set selected_patient_for_conversations for sidebar
+            st.session_state.selected_patient_for_conversations = patient
+
+    except Exception:
+        st.query_params.pop("conv", None)
+
+
 def chat_page():
     """Main chat/consultation page"""
+
+    # Auto-restore conversation from URL params (survives page refresh)
+    _restore_conversation_from_url()
 
     # Initialize conversation if selected patient is set
     if hasattr(st.session_state, 'selected_patient') and st.session_state.selected_patient:
@@ -314,12 +368,16 @@ def chat_page():
                     st.session_state.current_conversation_id = result['conversation_id']
                     st.session_state.current_patient_id = patient['patient_id']
                     st.session_state.current_patient_info = patient
+                    st.session_state.conversation_status = "active"
 
-                    # Add welcome message
-                    welcome_msg = result.get('first_message', f"您好，{patient['name']}。我是 Dr.Hyper，您的高血压专科AI助手。")
+                    # Persist conversation_id in URL for refresh recovery
+                    st.query_params["conv"] = result['conversation_id']
+
+                    # No welcome message - user sends the first message
+                    # Show brief system hint instead
                     st.session_state.messages.append({
-                        "role": "ai",
-                        "content": welcome_msg
+                        "role": "system",
+                        "content": "What can I help you with today?"
                     })
 
                     # Clear selected patient to avoid re-initialization
@@ -385,6 +443,55 @@ def display_chat_interface(patient_info: dict):
     for msg in st.session_state.messages:
         display_message(msg["role"], msg["content"], msg.get("timestamp"))
 
+    # ---- Phase 2: Process pending chat (after user message is displayed) ----
+    if st.session_state.get("pending_chat"):
+        pending = st.session_state.pending_chat
+
+        # Show thinking indicator in chat area
+        display_message("ai", "💭 AI 正在思考... / AI is thinking...", None)
+
+        with st.spinner("AI 正在思考... / AI is thinking..."):
+            try:
+                client = st.session_state.backend_client
+                result = client.agent_chat(
+                    conversation_id=st.session_state.current_conversation_id,
+                    message=pending["message"],
+                    images=pending.get("images")
+                )
+
+                ai_response = result.get("ai_message", "抱歉，我现在无法回复。")
+                accomplish = result.get("accomplish", False)
+                report = result.get("report")
+
+                # Add AI response
+                st.session_state.messages.append({
+                    "role": "ai",
+                    "content": ai_response
+                })
+
+                # Reset image state after upload
+                if pending.get("images"):
+                    st.session_state.image_analysis_report = None
+                    st.session_state.image_panel_open = False
+                    st.session_state.thumbnail_visible = True
+
+                if accomplish:
+                    st.success("✅ 诊断完成 / Diagnosis Completed")
+                    st.session_state.conversation_status = "completed"
+                    if report:
+                        st.session_state.pending_report = report
+                        st.session_state.messages.append({
+                            "role": "system",
+                            "content": "📋 诊断报告已生成，请审核后批准保存。/ Report generated, please review and approve."
+                        })
+
+            except Exception as e:
+                st.error(f"发送失败 / Send failed: {str(e)}")
+
+        # Clear pending state and rerun to show final state
+        del st.session_state.pending_chat
+        st.rerun()
+
     # Check for pending report that needs approval
     if st.session_state.get("pending_report"):
         display_report_approval_ui(
@@ -403,6 +510,24 @@ def display_chat_interface(patient_info: dict):
     # Check for pending AI-generated medication recommendations from approved reports
     if st.session_state.get("pending_medications"):
         display_pending_medications_review_ui()
+
+    # ---- Check conversation status for read-only mode ----
+    is_conversation_ended = st.session_state.get('conversation_status') in ('completed', 'abandoned')
+
+    if is_conversation_ended:
+        st.markdown("---")
+        st.info("📋 对话已结束，以下为历史记录（只读）/ Conversation ended — history is read-only.")
+        st.markdown("---")
+
+        # Only show "New Conversation" button
+        col1, _ = st.columns(2)
+        with col1:
+            if st.button("🔄 新对话 / New Conversation", use_container_width=True):
+                reset_current_conversation()
+                if patient_info:
+                    st.session_state.selected_patient = patient_info
+                st.rerun()
+        return
 
     st.markdown("---")
 
@@ -432,7 +557,7 @@ def display_chat_interface(patient_info: dict):
             key="image_uploader"
         )
 
-    # Handle form submission
+    # Handle form submission (Phase 1: show user message, schedule processing)
     if submit:
         # Process image if uploaded and it's a NEW file
         base64_image = None
@@ -460,67 +585,19 @@ def display_chat_interface(patient_info: dict):
             st.rerun()
             return
 
-        # Add user message
+        # Add user message immediately
         st.session_state.messages.append({
             "role": "human",
             "content": message_content
         })
 
-        # Get AI response using MainAgent
-        spinner_text = "AI 正在思考... / AI is thinking..."
-        with st.spinner(spinner_text):
-            try:
-                client = st.session_state.backend_client
+        # Schedule AI processing for next render (Phase 2)
+        st.session_state.pending_chat = {
+            "message": message_content,
+            "images": [base64_image] if base64_image else None,
+        }
 
-                # MainAgent doesn't support images yet - show warning if image was uploaded
-                if base64_image:
-                    st.warning("⚠️ MainAgent 暂不支持图片分析，图片将被忽略 / MainAgent doesn't support image analysis yet, image will be ignored")
-
-                result = client.agent_chat(
-                    conversation_id=st.session_state.current_conversation_id,
-                    message=message_content
-                )
-
-                ai_response = result.get("ai_message", "抱歉，我现在无法回复。")
-                accomplish = result.get("accomplish", False)
-                analysis_report = result.get("analysis_report")
-                report = result.get("report")  # Get report if generated
-
-                # Add AI response
-                st.session_state.messages.append({
-                    "role": "ai",
-                    "content": ai_response
-                })
-
-                # Store analysis report if image was analyzed
-                if base64_image:
-                    if analysis_report:
-                        # Only show image panel if backend returned a proper analysis report
-                        st.session_state.image_analysis_report = analysis_report
-                        st.session_state.image_panel_open = True
-                        st.session_state.thumbnail_visible = False
-                    else:
-                        # No structured analysis report from backend
-                        # Don't create a fake one - just acknowledge the image was uploaded
-                        st.session_state.image_analysis_report = None
-                        st.session_state.image_panel_open = False
-                        st.info("📷 影像已上传，等待AI分析... / Image uploaded, waiting for AI analysis...")
-
-                if accomplish:
-                    st.success("✅ 诊断完成 / Diagnosis Completed")
-
-                    # Store pending report for approval
-                    if report:
-                        st.session_state.pending_report = report
-                        st.session_state.messages.append({
-                            "role": "system",
-                            "content": "📋 诊断报告已生成，请审核后批准保存。/ Report generated, please review and approve."
-                        })
-
-                st.rerun()
-
-            except Exception as e:
-                st.error(f"发送失败 / Send failed: {str(e)}")
+        st.rerun()
 
     # Action buttons at the bottom
     st.markdown("---")
@@ -539,6 +616,9 @@ def display_chat_interface(patient_info: dict):
             try:
                 client = st.session_state.backend_client
                 result = client.agent_end_conversation(st.session_state.current_conversation_id)
+
+                # Update status locally immediately
+                st.session_state.conversation_status = "completed"
 
                 # Check for pending operations
                 pending_ops = result.get("pending_operations", [])

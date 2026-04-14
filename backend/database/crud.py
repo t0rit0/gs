@@ -4,21 +4,34 @@ CRUD Operations
 Provides Create, Read, Update, Delete operations for all models.
 Each CRUD class handles database operations for a specific model.
 """
-from typing import List, Optional, Dict, Any, Tuple
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import desc
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
-from sqlalchemy import desc
-import json
 
-from backend.database.models import Patient, Conversation, Message, MedicalReport
-from backend.database.schemas import (
-    PatientCreate, PatientUpdate,
-    ConversationCreate, ConversationUpdate,
-    MessageCreate,
-    ReportCreate, ReportUpdate, ReportApproval
+from backend.database.models import (
+    Conversation,
+    Doctor,
+    HealthMetricRecord,
+    MedicalReport,
+    MedicationCard,
+    MedicationSchedule,
+    Message,
+    Patient,
 )
-from datetime import datetime
-
+from backend.database.schemas import (
+    ConversationCreate,
+    ConversationUpdate,
+    HealthMetricRecordCreate,
+    MessageCreate,
+    PatientCreate,
+    PatientUpdate,
+    ReportApproval,
+    ReportCreate,
+    ReportUpdate,
+)
 
 # ============================================
 # Patient CRUD
@@ -66,7 +79,7 @@ class PatientCRUD:
         return db_patient
 
     @staticmethod
-    def get(db: Session, patient_id: str) -> Optional[Patient]:
+    def get(db: Session, patient_id: str) -> Patient | None:
         """
         Get a patient by ID
 
@@ -80,7 +93,7 @@ class PatientCRUD:
         return db.query(Patient).filter(Patient.patient_id == patient_id).first()
 
     @staticmethod
-    def get_by_name(db: Session, name: str) -> List[Patient]:
+    def get_by_name(db: Session, name: str) -> list[Patient]:
         """
         Search patients by name (partial match)
 
@@ -98,8 +111,8 @@ class PatientCRUD:
         db: Session,
         skip: int = 0,
         limit: int = 100,
-        search: Optional[str] = None
-    ) -> Tuple[List[Patient], int]:
+        search: str | None = None
+    ) -> tuple[list[Patient], int]:
         """
         Get list of patients with pagination and optional search
 
@@ -131,7 +144,7 @@ class PatientCRUD:
         db: Session,
         patient_id: str,
         update_data: PatientUpdate
-    ) -> Optional[Patient]:
+    ) -> Patient | None:
         """
         Update patient information
 
@@ -167,8 +180,8 @@ class PatientCRUD:
         patient_id: str,
         condition: str,
         status: str,
-        notes: Optional[str] = None
-    ) -> Optional[Patient]:
+        notes: str | None = None
+    ) -> Patient | None:
         """
         Add a medical history record to patient
 
@@ -217,8 +230,8 @@ class PatientCRUD:
         metric_name: str,
         value: float,
         unit: str,
-        notes: Optional[str] = None
-    ) -> Optional[Patient]:
+        notes: str | None = None
+    ) -> Patient | None:
         """
         Add a health metric record to patient
 
@@ -268,7 +281,7 @@ class PatientCRUD:
         description: str = None,
         status: str = "active",
         source: str = "manual"
-    ) -> Optional[Patient]:
+    ) -> Patient | None:
         """
         Add a symptom record to patient
 
@@ -317,7 +330,7 @@ class PatientCRUD:
         start_time: datetime = None,
         end_time: datetime = None,
         status: str = None
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """
         Get patient symptom records with optional filters
 
@@ -341,14 +354,14 @@ class PatientCRUD:
         if start_time:
             start_iso = start_time.isoformat()
             symptoms = [
-                s for s in symptoms 
+                s for s in symptoms
                 if s.get("timestamp", "") >= start_iso
             ]
 
         if end_time:
             end_iso = end_time.isoformat()
             symptoms = [
-                s for s in symptoms 
+                s for s in symptoms
                 if s.get("timestamp", "") <= end_iso
             ]
 
@@ -367,7 +380,7 @@ class PatientCRUD:
         patient_id: str,
         symptom: str,
         status: str
-    ) -> Optional[Patient]:
+    ) -> Patient | None:
         """
         Update status of a specific symptom
 
@@ -463,7 +476,7 @@ class ConversationCRUD:
         return db_conv
 
     @staticmethod
-    def get(db: Session, conversation_id: str) -> Optional[Conversation]:
+    def get(db: Session, conversation_id: str) -> Conversation | None:
         """
         Get a conversation by ID
 
@@ -484,7 +497,7 @@ class ConversationCRUD:
         patient_id: str,
         skip: int = 0,
         limit: int = 100
-    ) -> Tuple[List[Conversation], int]:
+    ) -> tuple[list[Conversation], int]:
         """
         Get all conversations for a patient
 
@@ -513,8 +526,8 @@ class ConversationCRUD:
         db: Session,
         skip: int = 0,
         limit: int = 100,
-        status: Optional[str] = None
-    ) -> Tuple[List[Conversation], int]:
+        status: str | None = None
+    ) -> tuple[list[Conversation], int]:
         """
         Get list of conversations with optional status filter
 
@@ -544,7 +557,7 @@ class ConversationCRUD:
         db: Session,
         conversation_id: str,
         update_data: ConversationUpdate
-    ) -> Optional[Conversation]:
+    ) -> Conversation | None:
         """
         Update conversation information
 
@@ -579,8 +592,8 @@ class ConversationCRUD:
     def update_drhyper_state(
         db: Session,
         conversation_id: str,
-        drhyper_state: Dict[str, Any]
-    ) -> Optional[Conversation]:
+        drhyper_state: dict[str, Any]
+    ) -> Conversation | None:
         """
         Update DrHyper state for a conversation
 
@@ -608,8 +621,8 @@ class ConversationCRUD:
     def update_entity_graph_state(
         db: Session,
         conversation_id: str,
-        entity_graph_state: Dict[str, Any]
-    ) -> Optional[Conversation]:
+        entity_graph_state: dict[str, Any]
+    ) -> Conversation | None:
         """
         Update EntityGraph state for a conversation
 
@@ -637,7 +650,7 @@ class ConversationCRUD:
         return db_conv
 
     @staticmethod
-    def close(db: Session, conversation_id: str) -> Optional[Conversation]:
+    def close(db: Session, conversation_id: str) -> Conversation | None:
         """
         Close a conversation (mark as completed)
 
@@ -731,7 +744,7 @@ class MessageCRUD:
         return db_msg
 
     @staticmethod
-    def get(db: Session, message_id: int) -> Optional[Message]:
+    def get(db: Session, message_id: int) -> Message | None:
         """
         Get a message by ID
 
@@ -748,7 +761,7 @@ class MessageCRUD:
     def list_by_conversation(
         db: Session,
         conversation_id: str
-    ) -> List[Message]:
+    ) -> list[Message]:
         """
         Get all messages in a conversation ordered by turn_number
 
@@ -830,7 +843,7 @@ class ReportCRUD:
         return db_report
 
     @staticmethod
-    def get(db: Session, report_id: str) -> Optional[MedicalReport]:
+    def get(db: Session, report_id: str) -> MedicalReport | None:
         """
         Get a report by ID
 
@@ -846,7 +859,7 @@ class ReportCRUD:
         ).first()
 
     @staticmethod
-    def get_by_conversation(db: Session, conversation_id: str) -> Optional[MedicalReport]:
+    def get_by_conversation(db: Session, conversation_id: str) -> MedicalReport | None:
         """
         Get report by conversation ID
 
@@ -867,7 +880,7 @@ class ReportCRUD:
         patient_id: str,
         skip: int = 0,
         limit: int = 100
-    ) -> Tuple[List[MedicalReport], int]:
+    ) -> tuple[list[MedicalReport], int]:
         """
         Get all reports for a patient
 
@@ -892,7 +905,7 @@ class ReportCRUD:
         return reports, total
 
     @staticmethod
-    def get_approved_by_patient(db: Session, patient_id: str, limit: int = 10) -> List[MedicalReport]:
+    def get_approved_by_patient(db: Session, patient_id: str, limit: int = 10) -> list[MedicalReport]:
         """
         Get approved reports for a patient
 
@@ -914,7 +927,7 @@ class ReportCRUD:
         db: Session,
         report_id: str,
         approval: ReportApproval
-    ) -> Optional[MedicalReport]:
+    ) -> MedicalReport | None:
         """
         Approve or reject a report
 
@@ -947,7 +960,7 @@ class ReportCRUD:
         db: Session,
         report_id: str,
         update_data: ReportUpdate
-    ) -> Optional[MedicalReport]:
+    ) -> MedicalReport | None:
         """
         Update report content
 
@@ -996,6 +1009,189 @@ class ReportCRUD:
 
 
 # ============================================
+# Health Metric Record CRUD
+# ============================================
+
+class HealthMetricRecordCRUD:
+    """CRUD operations for HealthMetricRecord model"""
+
+    @staticmethod
+    def create(db: Session, record_data: HealthMetricRecordCreate) -> HealthMetricRecord:
+        record_dict = record_data.model_dump()
+        db_record = HealthMetricRecord(**record_dict)
+        db.add(db_record)
+        db.commit()
+        db.refresh(db_record)
+        return db_record
+
+    @staticmethod
+    def get(db: Session, record_id: str) -> HealthMetricRecord | None:
+        return db.query(HealthMetricRecord).filter(
+            HealthMetricRecord.record_id == record_id
+        ).first()
+
+    @staticmethod
+    def list_by_patient(
+        db: Session,
+        patient_id: str,
+        metric_name: str | None = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> tuple[list[HealthMetricRecord], int]:
+        query = db.query(HealthMetricRecord).filter(
+            HealthMetricRecord.patient_id == patient_id
+        )
+        if metric_name:
+            query = query.filter(HealthMetricRecord.metric_name == metric_name)
+        total = query.count()
+        records = query.order_by(
+            HealthMetricRecord.measured_at.desc()
+        ).offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def list_all(
+        db: Session,
+        skip: int = 0,
+        limit: int = 100,
+        patient_id: str | None = None,
+    ) -> tuple[list[HealthMetricRecord], int]:
+        query = db.query(HealthMetricRecord)
+        if patient_id:
+            query = query.filter(HealthMetricRecord.patient_id == patient_id)
+        total = query.count()
+        records = query.order_by(
+            HealthMetricRecord.measured_at.desc()
+        ).offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def delete(db: Session, record_id: str) -> bool:
+        record = HealthMetricRecordCRUD.get(db, record_id)
+        if not record:
+            return False
+        db.delete(record)
+        db.commit()
+        return True
+
+
+# ============================================
+# Medication Card CRUD (read-focused)
+# ============================================
+
+class MedicationCardCRUD:
+    """CRUD operations for MedicationCard model"""
+
+    @staticmethod
+    def get(db: Session, card_id: str) -> MedicationCard | None:
+        return db.query(MedicationCard).filter(
+            MedicationCard.card_id == card_id
+        ).first()
+
+    @staticmethod
+    def list_by_patient(
+        db: Session, patient_id: str, skip: int = 0, limit: int = 100,
+    ) -> tuple[list[MedicationCard], int]:
+        query = db.query(MedicationCard).filter(
+            MedicationCard.patient_id == patient_id
+        )
+        total = query.count()
+        records = query.order_by(
+            MedicationCard.prescribed_date.desc()
+        ).offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def list_all(db: Session, skip: int = 0, limit: int = 100) -> tuple[list[MedicationCard], int]:
+        query = db.query(MedicationCard)
+        total = query.count()
+        records = query.offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def delete(db: Session, card_id: str) -> bool:
+        card = MedicationCardCRUD.get(db, card_id)
+        if not card:
+            return False
+        db.delete(card)
+        db.commit()
+        return True
+
+
+# ============================================
+# Medication Schedule CRUD (read-focused)
+# ============================================
+
+class MedicationScheduleCRUD:
+    """CRUD operations for MedicationSchedule model"""
+
+    @staticmethod
+    def get(db: Session, schedule_id: str) -> MedicationSchedule | None:
+        return db.query(MedicationSchedule).filter(
+            MedicationSchedule.schedule_id == schedule_id
+        ).first()
+
+    @staticmethod
+    def list_by_patient(
+        db: Session, patient_id: str, skip: int = 0, limit: int = 100,
+    ) -> tuple[list[MedicationSchedule], int]:
+        query = db.query(MedicationSchedule).filter(
+            MedicationSchedule.patient_id == patient_id
+        )
+        total = query.count()
+        records = query.order_by(
+            MedicationSchedule.scheduled_date.desc()
+        ).offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def list_all(db: Session, skip: int = 0, limit: int = 100) -> tuple[list[MedicationSchedule], int]:
+        query = db.query(MedicationSchedule)
+        total = query.count()
+        records = query.offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def delete(db: Session, schedule_id: str) -> bool:
+        schedule = MedicationScheduleCRUD.get(db, schedule_id)
+        if not schedule:
+            return False
+        db.delete(schedule)
+        db.commit()
+        return True
+
+
+# ============================================
+# Doctor CRUD (read-focused)
+# ============================================
+
+class DoctorCRUD:
+    """CRUD operations for Doctor model"""
+
+    @staticmethod
+    def get(db: Session, doctor_id: str) -> Doctor | None:
+        return db.query(Doctor).filter(
+            Doctor.doctor_id == doctor_id
+        ).first()
+
+    @staticmethod
+    def list_all(db: Session, skip: int = 0, limit: int = 100) -> tuple[list[Doctor], int]:
+        query = db.query(Doctor)
+        total = query.count()
+        records = query.offset(skip).limit(limit).all()
+        return records, total
+
+    @staticmethod
+    def delete(db: Session, doctor_id: str) -> bool:
+        doctor = DoctorCRUD.get(db, doctor_id)
+        if not doctor:
+            return False
+        db.delete(doctor)
+        db.commit()
+        return True
+
+
+# ============================================
 # Export CRUD instances
 # ============================================
 
@@ -1004,3 +1200,7 @@ patient_crud = PatientCRUD()
 conversation_crud = ConversationCRUD()
 message_crud = MessageCRUD()
 report_crud = ReportCRUD()
+health_metric_record_crud = HealthMetricRecordCRUD()
+medication_card_crud = MedicationCardCRUD()
+medication_schedule_crud = MedicationScheduleCRUD()
+doctor_crud = DoctorCRUD()
