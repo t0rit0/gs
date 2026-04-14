@@ -1,0 +1,11 @@
+metric_name,value,unit,measured_at,source,context
+Heart Rate,75,bpm,2026-03-01T08:00:00,manual,morning_reading
+Heart Rate,78,bpm,2026-03-02T08:00:00,manual,morning_reading
+Heart Rate,72,bpm,2026-03-03T08:00:00,manual,morning_reading
+Heart Rate,76,bpm,2026-03-04T08:00:00,manual,morning_reading
+Heart Rate,74,bpm,2026-03-05T08:00:00,manual,morning_reading
+Heart Rate,77,bpm,2026-03-06T08:00:00,manual,morning_reading
+Heart Rate,73,bpm,2026-03-07T08:00:00,manual,morning_reading
+Heart Rate,79,bpm,2026-03-08T08:00:00,manual,morning_reading
+Heart Rate,71,bpm,2026-03-09T08:00:00,manual,morning_reading
+Heart Rate,75,bpm,2026-03-10T08:00:00,manual,morning_reading

@@ -1,5 +1,6 @@
 # Configuration file for the medical assistant system
-# Copy this file to config.yaml and update with your settings
+# Copy this file to config.yaml and update with your settings:
+#   cp config/config.example.yaml config/config.yaml
 
 # LLM Configuration
 llm:
@@ -8,6 +9,9 @@ llm:
 
   # Model name to use
   model: gpt-4o
+
+  # Model for intent recognition (uses main model if not specified)
+  # intent_model: gpt-4o
 
   # API key for the LLM provider
   # Alternatively, set OPENAI_API_KEY environment variable
@@ -30,8 +34,81 @@ llm:
 #   pool_size: 5
 #   max_overflow: 10
 
-# Logging Configuration (optional)
-# logging:
-#   level: INFO
-#   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-#   file: logs/app.log
+# Logging Configuration
+logging:
+  console_level: INFO
+  file_level: DEBUG
+  log_dir: logs
+  max_file_size: 10485760
+  backup_count: 5
+  enable_structured: false
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+
+# DataManager Configuration
+data_manager:
+  blocked_tables:
+    - conversations
+    - messages
+  read_only_tables: []
+
+# LangGraph Configuration
+langgraph:
+  checkpoint:
+    # Checkpointer type: sqlite, postgres, or memory
+    # - sqlite: Persistent state in SQLite file (recommended for development)
+    # - postgres: Persistent state across restarts (for production)
+    # - memory: In-memory only (for testing only)
+    type: sqlite
+
+    # SQLite checkpoint database path (used when type=sqlite)
+    # Defaults to data/checkpoints.db if not specified
+    connection_string: data/checkpoints.db
+
+    # PostgreSQL connection string (required if type=postgres)
+    # Alternatively, set DATABASE_URL environment variable
+    # Format: postgresql://user:password@host:port/database
+    # connection_string: ${DATABASE_URL}
+
+  # State time-to-live in seconds (24 hours)
+  state_ttl: 86400
+
+# MainAgent Configuration
+main_agent:
+  enabled: true
+  model: gpt-4o  # Use specific model or default to llm.model
+  temperature: 0.7
+  max_turns: 50
+  timeout: 300
+  preload_patient_context: true
+  min_freshness_threshold: 0.3
+  generate_report_on_complete: true
+  store_report_in_database: true
+  # Maximum number of nodes in EntityGraph (None = unlimited)
+  # Higher values = more thorough diagnosis but longer conversations
+  max_nodes: 20
+
+# SQLAgent Configuration (LangGraph version of DataManager)
+sql_agent:
+  enabled: true
+  model: gpt-4o  # Use smaller model for SQL generation
+  temperature: 0.0  # Lower temperature for more deterministic SQL
+  sandbox_enabled: true
+  blocked_tables:
+    - conversations
+    - messages
+  auto_approve_reads: true
+  require_approval_for_writes: true
+  max_pending_operations: 50
+
+# UpdateAgent Configuration
+update_agent:
+  # Dynamic few-shot examples: inject metric-specific example code into prompts
+  metric_examples_enabled: true
+
+# Preset Generator Configuration
+# Auto-generates metric preset YAML configs when new metrics are imported
+preset_generator:
+  # Model for preset generation (falls back to llm.model if not specified)
+  model: gpt-4o
+  temperature: 0.3

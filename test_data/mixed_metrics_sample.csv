@@ -1,0 +1,13 @@
+metric_name,value,unit,measured_at,source,context
+Blood Pressure,138/88,mmHg,2026-03-01T08:00:00,manual,morning_reading
+Heart Rate,72,bpm,2026-03-01T08:00:00,manual,morning_reading
+Blood Glucose,95,mg/dL,2026-03-01T07:00:00,manual,fasting
+Weight,75.5,kg,2026-03-01T07:00:00,manual,morning_reading
+Blood Pressure,140/90,mmHg,2026-03-05T08:00:00,manual,morning_reading
+Heart Rate,75,bpm,2026-03-05T08:00:00,manual,morning_reading
+Blood Glucose,98,mg/dL,2026-03-05T07:00:00,manual,fasting
+Weight,75.0,kg,2026-03-05T07:00:00,manual,morning_reading
+Blood Pressure,142/91,mmHg,2026-03-10T08:00:00,manual,morning_reading
+Heart Rate,74,bpm,2026-03-10T08:00:00,manual,morning_reading
+Blood Glucose,96,mg/dL,2026-03-10T07:00:00,manual,fasting
+Weight,74.8,kg,2026-03-10T07:00:00,manual,morning_reading

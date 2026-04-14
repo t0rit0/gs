@@ -1,0 +1,11 @@
+metric_name,value,unit,measured_at,Systolic,Diastolic,source,context
+Blood Pressure,140/90,mmHg,2026-03-01T08:00:00,140,90,manual,morning_reading
+Blood Pressure,142/91,mmHg,2026-03-02T08:00:00,142,91,manual,morning_reading
+Blood Pressure,138/88,mmHg,2026-03-03T08:00:00,138,88,manual,morning_reading
+Blood Pressure,145/92,mmHg,2026-03-04T08:00:00,145,92,manual,morning_reading
+Blood Pressure,143/91,mmHg,2026-03-05T08:00:00,143,91,manual,morning_reading
+Blood Pressure,141/90,mmHg,2026-03-06T08:00:00,141,90,manual,morning_reading
+Blood Pressure,139/89,mmHg,2026-03-07T08:00:00,139,89,manual,morning_reading
+Blood Pressure,144/92,mmHg,2026-03-08T08:00:00,144,92,manual,morning_reading
+Blood Pressure,146/93,mmHg,2026-03-09T08:00:00,146,93,manual,morning_reading
+Blood Pressure,142/91,mmHg,2026-03-10T08:00:00,142,91,manual,morning_reading

@@ -80,3 +80,15 @@ storage/
 msg*.jpg
 /data
 /artifacts
+
+# User-specific config (contains API keys)
+config/config.yaml
+
+# Log files
+logs/
+
+# Evaluation results (large JSON files)
+scripts/eval/results/
+
+# Visualizations
+visualizations/
