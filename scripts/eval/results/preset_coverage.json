@@ -1,0 +1,70 @@
+{
+  "experiment": "preset_coverage",
+  "timestamp": "2026-04-14T02:38:00",
+  "metric_counts": [
+    0,
+    3,
+    5,
+    10,
+    20
+  ],
+  "trials_per_group": 5,
+  "trials": [
+    {
+      "metric_count": 0,
+      "trial": 0,
+      "preset_nodes_created": 0,
+      "nodes_propagated": 0,
+      "total_entity_nodes": 15,
+      "coverage_ratio": 0,
+      "injection_latency_ms": 147920.0
+    },
+    {
+      "metric_count": 0,
+      "trial": 1,
+      "preset_nodes_created": 0,
+      "nodes_propagated": 0,
+      "total_entity_nodes": 15,
+      "coverage_ratio": 0,
+      "injection_latency_ms": 144657.2
+    },
+    {
+      "metric_count": 0,
+      "trial": 2,
+      "preset_nodes_created": 0,
+      "nodes_propagated": 0,
+      "total_entity_nodes": 15,
+      "coverage_ratio": 0,
+      "injection_latency_ms": 148882.3
+    },
+    {
+      "metric_count": 0,
+      "trial": 3,
+      "preset_nodes_created": 0,
+      "nodes_propagated": 0,
+      "total_entity_nodes": 15,
+      "coverage_ratio": 0,
+      "injection_latency_ms": 149511.2
+    }
+  ],
+  "summary": {
+    "0": {
+      "presets_created": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "nodes_propagated": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "coverage_ratio": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "injection_latency_ms": {
+        "mean": 147742.67,
+        "std": 2158.55
+      }
+    }
+  }
+}

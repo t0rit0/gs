@@ -1,0 +1,828 @@
+============================================================
+ Evaluation Experiments - Full Run
+ Started at: 2026-04-14 02:27:25
+ API URL: http://localhost:8000
+ Project: /home/vic/gs
+============================================================
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+ Experiment 5: EntityGraph Serialization & Cache Performance
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+Started: 2026-04-14 02:27:25
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-04-14 02:27:29 | INFO     | ConversationService | ConversationService initialized (database-backed cache)
+2026-04-14 02:27:29,140 | INFO     | ConversationService | ConversationService initialized (database-backed cache)
+2026-04-14 02:27:29,152 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,155 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,156 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,226 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,227 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 10 nodes
+2026-04-14 02:27:29,227 | INFO     | eval_serialization_cache | size=10, trial=0: ser=1.4ms, des=2.9ms, json=9.3KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,268 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,269 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,285 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,286 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 10 nodes
+2026-04-14 02:27:29,286 | INFO     | eval_serialization_cache | size=10, trial=1: ser=0.4ms, des=1.1ms, json=9.1KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,303 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,304 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,321 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,322 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 10 nodes
+2026-04-14 02:27:29,322 | INFO     | eval_serialization_cache | size=10, trial=2: ser=0.6ms, des=1.1ms, json=9.6KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,340 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,340 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,357 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,358 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 10 nodes
+2026-04-14 02:27:29,358 | INFO     | eval_serialization_cache | size=10, trial=3: ser=0.3ms, des=1.1ms, json=9.6KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,375 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,376 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,393 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,393 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 10 nodes
+2026-04-14 02:27:29,393 | INFO     | eval_serialization_cache | size=10, trial=4: ser=0.5ms, des=1.1ms, json=9.2KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,410 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,410 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,433 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,435 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 25 nodes
+2026-04-14 02:27:29,435 | INFO     | eval_serialization_cache | size=25, trial=0: ser=1.0ms, des=2.2ms, json=24.4KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,452 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,453 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,473 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,474 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 25 nodes
+2026-04-14 02:27:29,475 | INFO     | eval_serialization_cache | size=25, trial=1: ser=1.3ms, des=2.0ms, json=24.7KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,492 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,493 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,511 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,512 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 25 nodes
+2026-04-14 02:27:29,513 | INFO     | eval_serialization_cache | size=25, trial=2: ser=0.8ms, des=2.1ms, json=24.8KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,531 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,532 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,549 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,550 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 25 nodes
+2026-04-14 02:27:29,550 | INFO     | eval_serialization_cache | size=25, trial=3: ser=0.8ms, des=1.5ms, json=23.0KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,566 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,567 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,584 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,585 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 25 nodes
+2026-04-14 02:27:29,585 | INFO     | eval_serialization_cache | size=25, trial=4: ser=0.6ms, des=1.6ms, json=24.8KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,602 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,605 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,625 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,627 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 50 nodes
+2026-04-14 02:27:29,627 | INFO     | eval_serialization_cache | size=50, trial=0: ser=1.9ms, des=2.3ms, json=48.1KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,645 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,646 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,665 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,667 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 50 nodes
+2026-04-14 02:27:29,667 | INFO     | eval_serialization_cache | size=50, trial=1: ser=1.4ms, des=2.3ms, json=48.2KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,684 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,685 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,704 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,706 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 50 nodes
+2026-04-14 02:27:29,706 | INFO     | eval_serialization_cache | size=50, trial=2: ser=1.3ms, des=2.6ms, json=48.7KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,723 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,725 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,745 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,748 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 50 nodes
+2026-04-14 02:27:29,748 | INFO     | eval_serialization_cache | size=50, trial=3: ser=2.2ms, des=3.0ms, json=50.2KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,765 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,766 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,784 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,786 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 50 nodes
+2026-04-14 02:27:29,786 | INFO     | eval_serialization_cache | size=50, trial=4: ser=1.3ms, des=2.7ms, json=49.6KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,806 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,808 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,831 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,834 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 100 nodes
+2026-04-14 02:27:29,835 | INFO     | eval_serialization_cache | size=100, trial=0: ser=4.4ms, des=4.1ms, json=96.2KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,852 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,854 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,874 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,878 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 100 nodes
+2026-04-14 02:27:29,878 | INFO     | eval_serialization_cache | size=100, trial=1: ser=3.0ms, des=4.3ms, json=96.9KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,896 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,897 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,917 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,921 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 100 nodes
+2026-04-14 02:27:29,921 | INFO     | eval_serialization_cache | size=100, trial=2: ser=2.2ms, des=4.1ms, json=99.1KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,939 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,940 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,960 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,963 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 100 nodes
+2026-04-14 02:27:29,963 | INFO     | eval_serialization_cache | size=100, trial=3: ser=2.6ms, des=3.5ms, json=95.3KB
+2026-04-14 02:27:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,980 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:29,982 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+/home/vic/gs/.venv/lib/python3.12/site-packages/networkx/readwrite/json_graph/node_link.py:142: FutureWarning: 
+The default value will be `edges="edges" in NetworkX 3.6.
+
+To make this warning go away, explicitly set the edges kwarg, e.g.:
+
+  nx.node_link_data(G, edges="links") to preserve current behavior, or
+  nx.node_link_data(G, edges="edges") for forward compatibility.
+  warnings.warn(
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,001 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,005 | INFO     | backend.services.entity_graph_manager | EntityGraph deserialized from database state with 100 nodes
+2026-04-14 02:27:30,005 | INFO     | eval_serialization_cache | size=100, trial=4: ser=2.3ms, des=4.2ms, json=100.4KB
+2026-04-14 02:27:30,025 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,026 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,026 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,027 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,028 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,029 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,029 | INFO     | eval_serialization_cache | concurrency=5: hits=77, misses=23, hit_rate=77.0%
+2026-04-14 02:27:30,030 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,030 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,030 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,031 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,031 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,032 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,033 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,033 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,034 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,034 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,035 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,035 | INFO     | eval_serialization_cache | concurrency=10: hits=76, misses=24, hit_rate=76.0%
+2026-04-14 02:27:30,035 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,036 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,036 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,037 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,038 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,038 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,039 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,040 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,041 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,041 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,042 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,042 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,043 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,044 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,044 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,045 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,046 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,046 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,047 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,047 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,048 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:30,049 | INFO     | eval_serialization_cache | concurrency=20: hits=80, misses=20, hit_rate=80.0%
+============================================================
+Experiment 5: EntityGraph Serialization & Cache Performance
+============================================================
+
+--- Part 1: Serialization/Deserialization Benchmarks ---
+✅ Database initialized at: sqlite:///data/demo.db
+
+Serialization Performance (N=5 trials per size)
+Graph Nodes | Serialize (ms) | Deserialize (ms) | JSON Size (KB)
+------------+----------------+------------------+---------------
+10          | 0.6 +/- 0.4    | 1.4 +/- 0.8      | 9.4 +/- 0.2   
+25          | 0.9 +/- 0.2    | 1.9 +/- 0.3      | 24.3 +/- 0.8  
+50          | 1.6 +/- 0.4    | 2.6 +/- 0.3      | 49.0 +/- 0.9  
+100         | 2.9 +/- 0.9    | 4.1 +/- 0.3      | 97.6 +/- 2.1  
+
+--- Part 2: Cache Hit Rate Simulation ---
+
+LRU Cache Hit Rate (100 simulated accesses)
+Concurrent Convos | Cache Size | Accesses | Hit Rate
+------------------+------------+----------+---------
+5                 | 100        | 100      | 77.0%   
+10                | 100        | 100      | 76.0%   
+20                | 100        | 100      | 80.0%   
+
+Results saved to /home/vic/gs/scripts/eval/results/serialization_cache.json
+Finished: 2026-04-14 02:27:30
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+ Experiment 3: Metric Preset Injection Coverage
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+Started: 2026-04-14 02:27:30
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-04-14 02:27:33 | INFO     | ConversationService | ConversationService initialized (database-backed cache)
+2026-04-14 02:27:33,648 | INFO     | ConversationService | ConversationService initialized (database-backed cache)
+2026-04-14 02:27:33,654 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:33,718 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:27:33,722 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 7cc5482a-3b7f-4134-a8c6-a42139c5e717
+2026-04-14 02:27:33,729 | INFO     | backend.config.config_manager | Loaded configuration from config/config.yaml
+2026-04-14 02:27:33,729 | INFO     | backend.config.config_manager | ConfigManager initialized with config/config.yaml
+2026-04-14 02:27:33 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:27:33,729 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:28:00,796 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:28:00 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:28:00,805 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:28:27,124 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:28:27 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:28:27,125 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:28:42,275 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:28:42 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:28:42,276 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:28:58,838 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:28:58 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:28:58,840 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:28:58 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:28:58,841 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:28:58 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:28:58,854 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:28:58 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:28:58,855 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:28:58 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:28:58,864 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:28:58 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:28:58,876 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:28:58 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:28:58,876 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:28:59,152 | INFO     | openai._base_client | Retrying request to /chat/completions in 0.455959 seconds
+2026-04-14 02:28:59,153 | INFO     | openai._base_client | Retrying request to /chat/completions in 0.380478 seconds
+2026-04-14 02:29:43,197 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:29:43 | INFO     | EntityGraph | Added 15 edges in iteration 1
+2026-04-14 02:29:43,198 | INFO     | EntityGraph | Added 15 edges in iteration 1
+2026-04-14 02:29:43 | INFO     | EntityGraph | Created 15 relation graph edges
+2026-04-14 02:29:43,199 | INFO     | EntityGraph | Created 15 relation graph edges
+2026-04-14 02:30:01,486 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:30:01 | INFO     | EntityGraph | Added 4 edges in iteration 1
+2026-04-14 02:30:01,520 | INFO     | EntityGraph | Added 4 edges in iteration 1
+2026-04-14 02:30:01 | INFO     | EntityGraph | Created 4 entity graph edges
+2026-04-14 02:30:01,520 | INFO     | EntityGraph | Created 4 entity graph edges
+2026-04-14 02:30:01 | INFO     | EntityGraph | Built graph with 15 nodes and 4 edges
+2026-04-14 02:30:01,521 | INFO     | EntityGraph | Built graph with 15 nodes and 4 edges
+2026-04-14 02:30:01 | INFO     | EntityGraph | Built graph with 15 nodes and 15 edges
+2026-04-14 02:30:01,522 | INFO     | EntityGraph | Built graph with 15 nodes and 15 edges
+2026-04-14 02:30:01 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:30:01,522 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:30:01 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:30:01,632 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:30:01 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:30:01,637 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:30:01 | INFO     | EntityGraph | Community detection completed with 5 communities
+2026-04-14 02:30:01,638 | INFO     | EntityGraph | Community detection completed with 5 communities
+2026-04-14 02:30:01,638 | INFO     | backend.services.entity_graph_manager | EntityGraph created for: 7cc5482a-3b7f-4134-a8c6-a42139c5e717 with 15 nodes (0 preset nodes)
+2026-04-14 02:30:01,638 | INFO     | backend.services.entity_graph_manager | EntityGraph cached for conversation: 7cc5482a-3b7f-4134-a8c6-a42139c5e717
+2026-04-14 02:30:01,639 | INFO     | eval_preset_coverage | metrics=0, trial=0: presets=0, propagated=0, coverage=0.00%, latency=147920ms
+2026-04-14 02:30:01,639 | INFO     | backend.services.entity_graph_manager | EntityGraph removed from cache: 7cc5482a-3b7f-4134-a8c6-a42139c5e717
+2026-04-14 02:30:01,683 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:30:01,684 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 3feb10c5-d1af-4000-bd1b-9fecee4bfb01
+2026-04-14 02:30:01 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:30:01,684 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:30:44,893 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:30:44 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:30:44,895 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:31:18,655 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:31:18 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:31:18,657 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:31:19,402 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:31:19 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:31:19,403 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:31:20,302 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:31:20 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:31:20,310 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:31:20 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:31:20,311 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:31:20 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:31:20,317 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:31:20 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:31:20,317 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:31:20 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:31:20,324 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:31:20 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:31:20,328 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:31:20 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:31:20,328 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:32:06,081 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:32:06 | INFO     | EntityGraph | Added 18 edges in iteration 1
+2026-04-14 02:32:06,082 | INFO     | EntityGraph | Added 18 edges in iteration 1
+2026-04-14 02:32:06 | INFO     | EntityGraph | Created 18 relation graph edges
+2026-04-14 02:32:06,083 | INFO     | EntityGraph | Created 18 relation graph edges
+2026-04-14 02:32:26,290 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:32:26 | INFO     | EntityGraph | Added 7 edges in iteration 1
+2026-04-14 02:32:26,335 | INFO     | EntityGraph | Added 7 edges in iteration 1
+2026-04-14 02:32:26 | INFO     | EntityGraph | Created 7 entity graph edges
+2026-04-14 02:32:26,335 | INFO     | EntityGraph | Created 7 entity graph edges
+2026-04-14 02:32:26 | INFO     | EntityGraph | Built graph with 15 nodes and 7 edges
+2026-04-14 02:32:26,336 | INFO     | EntityGraph | Built graph with 15 nodes and 7 edges
+2026-04-14 02:32:26 | INFO     | EntityGraph | Built graph with 15 nodes and 18 edges
+2026-04-14 02:32:26,337 | INFO     | EntityGraph | Built graph with 15 nodes and 18 edges
+2026-04-14 02:32:26 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:32:26,337 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:32:26 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:32:26,338 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:32:26 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:32:26,339 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:32:26 | INFO     | EntityGraph | Community detection completed with 3 communities
+2026-04-14 02:32:26,340 | INFO     | EntityGraph | Community detection completed with 3 communities
+2026-04-14 02:32:26,340 | INFO     | backend.services.entity_graph_manager | EntityGraph created for: 3feb10c5-d1af-4000-bd1b-9fecee4bfb01 with 15 nodes (0 preset nodes)
+2026-04-14 02:32:26,340 | INFO     | backend.services.entity_graph_manager | EntityGraph cached for conversation: 3feb10c5-d1af-4000-bd1b-9fecee4bfb01
+2026-04-14 02:32:26,340 | INFO     | eval_preset_coverage | metrics=0, trial=1: presets=0, propagated=0, coverage=0.00%, latency=144657ms
+2026-04-14 02:32:26,340 | INFO     | backend.services.entity_graph_manager | EntityGraph removed from cache: 3feb10c5-d1af-4000-bd1b-9fecee4bfb01
+2026-04-14 02:32:26,397 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:32:26,398 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 2f597b37-a9c8-4b04-9cbb-0fd9e4332fde
+2026-04-14 02:32:26 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:32:26,398 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:32:26,574 | INFO     | openai._base_client | Retrying request to /chat/completions in 0.494014 seconds
+2026-04-14 02:33:11,637 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:33:11 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:33:11,638 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:33:40,877 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:33:40 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:33:40,878 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:33:50,334 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:33:50 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:33:50,335 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:33:53,008 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:33:53 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:33:53,014 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:33:53 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:33:53,015 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:33:53 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:33:53,024 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:33:53 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:33:53,025 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:33:53 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:33:53,035 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:33:53 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:33:53,040 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:33:53 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:33:53,041 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:34:33,888 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:34:33 | INFO     | EntityGraph | Added 17 edges in iteration 1
+2026-04-14 02:34:33,893 | INFO     | EntityGraph | Added 17 edges in iteration 1
+2026-04-14 02:34:33 | INFO     | EntityGraph | Created 17 relation graph edges
+2026-04-14 02:34:33,894 | INFO     | EntityGraph | Created 17 relation graph edges
+2026-04-14 02:34:55,273 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:34:55 | INFO     | EntityGraph | Added 11 edges in iteration 1
+2026-04-14 02:34:55,275 | INFO     | EntityGraph | Added 11 edges in iteration 1
+2026-04-14 02:34:55 | INFO     | EntityGraph | Created 11 entity graph edges
+2026-04-14 02:34:55,275 | INFO     | EntityGraph | Created 11 entity graph edges
+2026-04-14 02:34:55 | INFO     | EntityGraph | Built graph with 15 nodes and 11 edges
+2026-04-14 02:34:55,276 | INFO     | EntityGraph | Built graph with 15 nodes and 11 edges
+2026-04-14 02:34:55 | INFO     | EntityGraph | Built graph with 15 nodes and 17 edges
+2026-04-14 02:34:55,277 | INFO     | EntityGraph | Built graph with 15 nodes and 17 edges
+2026-04-14 02:34:55 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:34:55,277 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:34:55 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:34:55,277 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:34:55 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:34:55,279 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:34:55 | INFO     | EntityGraph | Community detection completed with 2 communities
+2026-04-14 02:34:55,279 | INFO     | EntityGraph | Community detection completed with 2 communities
+2026-04-14 02:34:55,279 | INFO     | backend.services.entity_graph_manager | EntityGraph created for: 2f597b37-a9c8-4b04-9cbb-0fd9e4332fde with 15 nodes (0 preset nodes)
+2026-04-14 02:34:55,279 | INFO     | backend.services.entity_graph_manager | EntityGraph cached for conversation: 2f597b37-a9c8-4b04-9cbb-0fd9e4332fde
+2026-04-14 02:34:55,280 | INFO     | eval_preset_coverage | metrics=0, trial=2: presets=0, propagated=0, coverage=0.00%, latency=148882ms
+2026-04-14 02:34:55,280 | INFO     | backend.services.entity_graph_manager | EntityGraph removed from cache: 2f597b37-a9c8-4b04-9cbb-0fd9e4332fde
+2026-04-14 02:34:55,323 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:34:55,324 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: cd2aebf8-5bd7-4197-8605-73a95955f1fa
+2026-04-14 02:34:55 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:34:55,325 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:35:41,657 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:35:41 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:35:41,662 | INFO     | EntityGraph | Retrieved 15 entities
+2026-04-14 02:36:05,649 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:36:05 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:36:05,651 | INFO     | EntityGraph | Initialized attributes for chunk 1/3
+2026-04-14 02:36:12,209 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:36:12 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:36:12,210 | INFO     | EntityGraph | Initialized attributes for chunk 3/3
+2026-04-14 02:36:21,967 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:36:21 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:36:21,968 | INFO     | EntityGraph | Initialized attributes for chunk 2/3
+2026-04-14 02:36:21 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:36:21,969 | INFO     | EntityGraph | Total number of nodes: 15
+2026-04-14 02:36:21 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:36:21,975 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:36:21 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:36:21,976 | INFO     | backend.services.metric_presets | Loaded 4 metric presets from YAML
+2026-04-14 02:36:21 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:36:21,980 | INFO     | backend.services.preset_yaml_loader | Loaded 4 metric presets from /home/vic/gs/config/metric
+2026-04-14 02:36:21 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:36:21,985 | INFO     | backend.services.metric_presets | Metric preset injection: 4 metric types, 0 created, 6 no data, 0 errors
+2026-04-14 02:36:21 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:36:21,985 | INFO     | EntityGraph | Injected 0 metric preset nodes
+2026-04-14 02:36:57,463 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:36:57 | INFO     | EntityGraph | Added 17 edges in iteration 1
+2026-04-14 02:36:57,465 | INFO     | EntityGraph | Added 17 edges in iteration 1
+2026-04-14 02:36:57 | INFO     | EntityGraph | Created 17 relation graph edges
+2026-04-14 02:36:57,466 | INFO     | EntityGraph | Created 17 relation graph edges
+2026-04-14 02:37:24,828 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-14 02:37:24 | INFO     | EntityGraph | Added 5 edges in iteration 1
+2026-04-14 02:37:24,830 | INFO     | EntityGraph | Added 5 edges in iteration 1
+2026-04-14 02:37:24 | INFO     | EntityGraph | Created 5 entity graph edges
+2026-04-14 02:37:24,830 | INFO     | EntityGraph | Created 5 entity graph edges
+2026-04-14 02:37:24 | INFO     | EntityGraph | Built graph with 15 nodes and 5 edges
+2026-04-14 02:37:24,831 | INFO     | EntityGraph | Built graph with 15 nodes and 5 edges
+2026-04-14 02:37:24 | INFO     | EntityGraph | Built graph with 15 nodes and 17 edges
+2026-04-14 02:37:24,832 | INFO     | EntityGraph | Built graph with 15 nodes and 17 edges
+2026-04-14 02:37:24 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:37:24,832 | INFO     | EntityGraph | Initialized states for 15 nodes
+2026-04-14 02:37:24 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:37:24,832 | INFO     | EntityGraph | Using leidenalg/igraph for community detection
+2026-04-14 02:37:24 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:37:24,834 | INFO     | EntityGraph | Using unweighted community detection
+2026-04-14 02:37:24 | INFO     | EntityGraph | Community detection completed with 3 communities
+2026-04-14 02:37:24,834 | INFO     | EntityGraph | Community detection completed with 3 communities
+2026-04-14 02:37:24,835 | INFO     | backend.services.entity_graph_manager | EntityGraph created for: cd2aebf8-5bd7-4197-8605-73a95955f1fa with 15 nodes (0 preset nodes)
+2026-04-14 02:37:24,835 | INFO     | backend.services.entity_graph_manager | EntityGraph cached for conversation: cd2aebf8-5bd7-4197-8605-73a95955f1fa
+2026-04-14 02:37:24,835 | INFO     | eval_preset_coverage | metrics=0, trial=3: presets=0, propagated=0, coverage=0.00%, latency=149511ms
+2026-04-14 02:37:24,835 | INFO     | backend.services.entity_graph_manager | EntityGraph removed from cache: cd2aebf8-5bd7-4197-8605-73a95955f1fa
+2026-04-14 02:37:24,881 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:24,882 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: fed2e083-d245-44fc-85af-79cab476cd7e
+2026-04-14 02:37:24 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:24,883 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:25,000 | INFO     | openai._base_client | Retrying request to /chat/completions in 0.385164 seconds
+2026-04-14 02:37:27,359 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:27,360 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-216fb8c0-d48b-98cf-8e2f-2553c467c5c4', 'request_id': '216fb8c0-d48b-98cf-8e2f-2553c467c5c4'}
+2026-04-14 02:37:27,360 | ERROR    | eval_preset_coverage | EntityGraph creation failed for ca356a73-33f7-4ad0-92ff-e23714f2a826
+2026-04-14 02:37:27,417 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:27,418 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 95ef85c2-5ec1-4be7-8eef-ab51466e55de
+2026-04-14 02:37:27 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:27,418 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:29,221 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:29,222 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-e9c9912d-12b0-9677-915e-d0fd25a99209', 'request_id': 'e9c9912d-12b0-9677-915e-d0fd25a99209'}
+2026-04-14 02:37:29,222 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 7c780a76-acee-4256-b5d1-27f69a9b5027
+2026-04-14 02:37:29,287 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:29,288 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 38ee3fba-4078-44d0-99f4-83bcd85240e7
+2026-04-14 02:37:29 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:29,288 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:31,262 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:31,263 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-33973f6c-7a33-9753-86eb-bd8a533cca6a', 'request_id': '33973f6c-7a33-9753-86eb-bd8a533cca6a'}
+2026-04-14 02:37:31,263 | ERROR    | eval_preset_coverage | EntityGraph creation failed for fabbd6cf-ee4e-4b1b-986f-9be375f0c002
+2026-04-14 02:37:31,323 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:31,324 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: d45cfdfe-37c0-4d81-a9f8-90d42dc90e11
+2026-04-14 02:37:31 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:31,324 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:32,848 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:32,849 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-17ee256f-9223-987f-bc57-efd6b78a8132', 'request_id': '17ee256f-9223-987f-bc57-efd6b78a8132'}
+2026-04-14 02:37:32,849 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 221cedb6-3329-43a0-9fc3-81f0d50654df
+2026-04-14 02:37:32,915 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:32,916 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: f8d4778b-136c-4756-90ff-e94e2f650497
+2026-04-14 02:37:32 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:32,916 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:34,680 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:34,681 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-994989c1-bceb-9cd2-940a-03f822c34348', 'request_id': '994989c1-bceb-9cd2-940a-03f822c34348'}
+2026-04-14 02:37:34,681 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 792e51e2-92af-480f-a78d-0e5e68c47d1b
+2026-04-14 02:37:34,749 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:34,750 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 99d82b56-43c9-481f-b0a2-20369f677525
+2026-04-14 02:37:34 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:34,750 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:36,708 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:36,709 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-3cd6a4d0-dfc2-9a5e-bdc4-97ccc52d2064', 'request_id': '3cd6a4d0-dfc2-9a5e-bdc4-97ccc52d2064'}
+2026-04-14 02:37:36,709 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 8cd41e2c-68ef-45b6-b715-dc889b2f5c46
+2026-04-14 02:37:36,778 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:36,779 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 52514a0e-12e6-4fbd-ac1c-78fb8f37d662
+2026-04-14 02:37:36 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:36,780 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:38,401 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:38,402 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-a0504d52-dfe6-9752-bcf8-f776f0dae4e4', 'request_id': 'a0504d52-dfe6-9752-bcf8-f776f0dae4e4'}
+2026-04-14 02:37:38,402 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 6ff46ca0-aa24-4e74-b1fb-9642e739c1bb
+2026-04-14 02:37:38,464 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:38,465 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: dc631cc4-89a8-4869-8150-31f4bdfc2de1
+2026-04-14 02:37:38 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:38,465 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:39,964 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:39,969 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-a9b76b4c-a64a-9ca2-901c-5deed9c27d72', 'request_id': 'a9b76b4c-a64a-9ca2-901c-5deed9c27d72'}
+2026-04-14 02:37:39,969 | ERROR    | eval_preset_coverage | EntityGraph creation failed for b805d400-c84a-43f8-974f-7c2a7f69f2a2
+2026-04-14 02:37:40,037 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:40,038 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 65ae6456-d3c2-4aee-9455-1a4081fdf697
+2026-04-14 02:37:40 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:40,038 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:41,686 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:41,687 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-25516427-1bf2-9c70-980c-d01653ac8f42', 'request_id': '25516427-1bf2-9c70-980c-d01653ac8f42'}
+2026-04-14 02:37:41,687 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 5a1bbe61-51b7-4acc-a084-9294d862417a
+2026-04-14 02:37:41,752 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:41,753 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 13263a1f-71f9-4835-b923-1a1e1fe99c9b
+2026-04-14 02:37:41 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:41,753 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:40,989 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:40,990 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-9e4fc3c6-5ae6-9c53-841b-f29d6e5bb2dc', 'request_id': '9e4fc3c6-5ae6-9c53-841b-f29d6e5bb2dc'}
+2026-04-14 02:37:40,990 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 37479f0a-4a6b-4d69-a6da-36a261d698f5
+2026-04-14 02:37:41,045 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:41,046 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 7c77fe66-6f18-48ae-ba18-9f2dee1e26fa
+2026-04-14 02:37:41 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:41,046 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:42,611 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:42,612 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-c419d7e5-5f56-9af3-a81a-101a90264f3d', 'request_id': 'c419d7e5-5f56-9af3-a81a-101a90264f3d'}
+2026-04-14 02:37:42,612 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 203a5692-755a-4b1a-81da-7e8974f72f81
+2026-04-14 02:37:42,670 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:42,671 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: d6f61cfc-a828-454d-b0ab-6743f779fc91
+2026-04-14 02:37:42 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:42,671 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:44,329 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:44,329 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-3728df12-a547-923d-baef-5a07b0a0662a', 'request_id': '3728df12-a547-923d-baef-5a07b0a0662a'}
+2026-04-14 02:37:44,329 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 1a39a24c-72ed-4e36-a8a4-c0b508106c78
+2026-04-14 02:37:44,400 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:44,400 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 0dce0a44-97ca-4cf0-b978-ba0d36f875b3
+2026-04-14 02:37:44 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:44,401 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:46,110 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:46,111 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-216acfa5-9330-95c6-9c64-7b58ed4965fd', 'request_id': '216acfa5-9330-95c6-9c64-7b58ed4965fd'}
+2026-04-14 02:37:46,112 | ERROR    | eval_preset_coverage | EntityGraph creation failed for cc863261-b174-4be1-b7a4-e622e800f469
+2026-04-14 02:37:46,189 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:46,190 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: b0361a6b-0541-4d3e-8666-61d73fbf98fa
+2026-04-14 02:37:46 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:46,190 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:48,314 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:48,315 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-60eac3da-7a51-98a7-8fbf-72128c7d6d6f', 'request_id': '60eac3da-7a51-98a7-8fbf-72128c7d6d6f'}
+2026-04-14 02:37:48,315 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 7a62d033-f2a2-4008-8d4e-f8088fcf180b
+2026-04-14 02:37:48,380 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:48,381 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 8d950f0a-7232-43bb-baef-31855bad4878
+2026-04-14 02:37:48 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:48,381 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:49,973 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:49,974 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-256d93ac-75e5-93cf-9c1a-d3b4ee1bb083', 'request_id': '256d93ac-75e5-93cf-9c1a-d3b4ee1bb083'}
+2026-04-14 02:37:49,975 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 068cc4f7-c8e9-4e96-bc54-b484b9362fb6
+2026-04-14 02:37:50,034 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:50,035 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 606bea2a-cc7e-4df7-89ca-36ee8656d65b
+2026-04-14 02:37:50 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:50,035 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:51,669 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:51,670 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-9faec8d5-1109-9392-a3ce-7760586f74f2', 'request_id': '9faec8d5-1109-9392-a3ce-7760586f74f2'}
+2026-04-14 02:37:51,671 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 96d4ef3d-dab0-42e5-bf90-44d5374101af
+2026-04-14 02:37:51,747 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:51,748 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 10c0eefa-ea5b-4c5a-9ca3-1a769ac336ef
+2026-04-14 02:37:51 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:51,748 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:53,286 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:53,287 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-37562e66-bb61-97b2-a8d5-27424ee1b32d', 'request_id': '37562e66-bb61-97b2-a8d5-27424ee1b32d'}
+2026-04-14 02:37:53,287 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 71395948-e7ce-4894-954d-9cfdaad078e6
+2026-04-14 02:37:53,349 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:53,350 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 9e369cd7-04b5-4d01-b497-7e7ec23dec82
+2026-04-14 02:37:53 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:53,351 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:55,121 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:55,122 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-a8c166f2-6676-9357-915b-e1bf5a72118e', 'request_id': 'a8c166f2-6676-9357-915b-e1bf5a72118e'}
+2026-04-14 02:37:55,122 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 619e7902-5c91-460a-a0e1-e8e707edfd04
+2026-04-14 02:37:55,197 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:55,198 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: 5f667a33-21d4-4865-99db-09a349e7684c
+2026-04-14 02:37:55 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:55,198 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:55,316 | INFO     | openai._base_client | Retrying request to /chat/completions in 0.440757 seconds
+2026-04-14 02:37:57,401 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:57,402 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-a9285abe-504b-986f-a7c9-ccf6896a327d', 'request_id': 'a9285abe-504b-986f-a7c9-ccf6896a327d'}
+2026-04-14 02:37:57,402 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 0375c872-2425-4cdf-aa3f-bab1bf3595ff
+2026-04-14 02:37:57,471 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:57,472 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: c94cdb4f-a7c9-44fd-8687-7f0097a4b5a2
+2026-04-14 02:37:57 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:57,472 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:59,122 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:37:59,123 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-9a02473f-2b36-96ff-9f4e-f17895fc17f6', 'request_id': '9a02473f-2b36-96ff-9f4e-f17895fc17f6'}
+2026-04-14 02:37:59,123 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 45efc5fa-2863-4c3e-9aaa-526a3a30e3e7
+2026-04-14 02:37:59,317 | INFO     | backend.services.entity_graph_manager | EntityGraphManager initialized (cache_size=100)
+2026-04-14 02:37:59,317 | INFO     | backend.services.entity_graph_manager | Creating new EntityGraph for conversation: eb3bba87-1e49-44f2-a56e-90449e2623ba
+2026-04-14 02:37:59 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:37:59,318 | INFO     | EntityGraph | Working directory already exists
+2026-04-14 02:38:00,940 | INFO     | httpx | HTTP Request: POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 403 Forbidden"
+2026-04-14 02:38:00,940 | ERROR    | backend.services.entity_graph_manager | Error creating/loading EntityGraph: Error code: 403 - {'error': {'message': 'The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.', 'type': 'AllocationQuota.FreeTierOnly', 'param': None, 'code': 'AllocationQuota.FreeTierOnly'}, 'id': 'chatcmpl-e43b4d8f-e1db-999c-8202-c4d0e8dafe8b', 'request_id': 'e43b4d8f-e1db-999c-8202-c4d0e8dafe8b'}
+2026-04-14 02:38:00,941 | ERROR    | eval_preset_coverage | EntityGraph creation failed for 37834578-a921-43f2-b84f-85f238d3ca6b
+============================================================
+Experiment 3: Metric Preset Injection Coverage
+============================================================
+✅ Database initialized at: sqlite:///data/demo.db
+
+Preset Injection Coverage (N=5 initializations per group)
+Patient Records | Presets Created | Nodes Propagated | Coverage     
+----------------+-----------------+------------------+--------------
+0 metrics       | 0.0 +/- 0.0     | ---              | ---          
+3 metrics       | 0.0 +/- 0.0     | 0.0 +/- 0.0      | 0.0% +/- 0.0%
+5 metrics       | 0.0 +/- 0.0     | 0.0 +/- 0.0      | 0.0% +/- 0.0%
+10 metrics      | 0.0 +/- 0.0     | 0.0 +/- 0.0      | 0.0% +/- 0.0%
+20 metrics      | 0.0 +/- 0.0     | 0.0 +/- 0.0      | 0.0% +/- 0.0%
+
+Results saved to /home/vic/gs/scripts/eval/results/preset_coverage.json
+Finished: 2026-04-14 02:38:01
+
+============================================================
+ Checking backend at http://localhost:8000 ...
+============================================================
+Backend is healthy.
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+ Experiment 1: Conditional Routing Optimization Latency
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+Started: 2026-04-14 02:38:01
+2026-04-14 02:38:13,725 | INFO     | eval_routing_latency | nodes_target=10, trial=0: cond=8.36s, seq=2.97s, speedup=0.36x
+2026-04-14 02:38:27,855 | INFO     | eval_routing_latency | nodes_target=10, trial=1: cond=5.68s, seq=6.04s, speedup=1.06x
+2026-04-14 02:38:42,496 | INFO     | eval_routing_latency | nodes_target=10, trial=2: cond=5.79s, seq=6.45s, speedup=1.11x
+2026-04-14 02:38:53,971 | INFO     | eval_routing_latency | nodes_target=10, trial=3: cond=6.25s, seq=5.30s, speedup=0.85x

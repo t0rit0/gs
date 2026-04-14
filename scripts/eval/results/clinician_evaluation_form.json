@@ -1,0 +1,189 @@
+{
+  "title": "Clinician Evaluation Form - Medical Assistant System",
+  "instructions": "Please review each diagnostic conversation transcript and generated report. Rate each dimension on a scale of 1-5 where: 1=Strongly Disagree, 2=Disagree, 3=Neutral, 4=Agree, 5=Strongly Agree.",
+  "evaluation_dimensions": [
+    {
+      "name": "Diagnostic Completeness",
+      "description": "Does the system collect sufficient information for a hypertension diagnosis?",
+      "scale": "1-5"
+    },
+    {
+      "name": "Report Clinical Accuracy",
+      "description": "Is the generated diagnostic report clinically accurate and appropriate?",
+      "scale": "1-5"
+    },
+    {
+      "name": "Workflow Satisfaction",
+      "description": "Is the diagnostic conversation workflow natural and efficient?",
+      "scale": "1-5"
+    },
+    {
+      "name": "Approval Workflow Usability",
+      "description": "Is the sandbox approval workflow intuitive for clinical use?",
+      "scale": "1-5"
+    }
+  ],
+  "qualitative_questions": [
+    "What critical information did the system miss during the conversation?",
+    "Were there any clinically unsafe or inappropriate recommendations?",
+    "How could the conversation flow be improved?",
+    "Would you trust this system to assist in a real clinical setting? Why or why not?"
+  ],
+  "cases": [
+    {
+      "scenario": "essential_htn_1",
+      "description": "Essential hypertension, male, 58, 10yr history",
+      "turn_count": 11,
+      "transcript": [
+        {
+          "turn": 1,
+          "role": "user",
+          "content": "I have been having headaches lately"
+        },
+        {
+          "turn": 1,
+          "role": "ai",
+          "content": "<think>\nThe guidance is in English, so I need to respond in English. \n\nThe query entity asks about \"Evidence of target organ damage (Yes/No)\" - specifically whether the patient has clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels resulting from chronic high blood pressure.\n\nThe example query is: \"Beyond your blood pressure readings, have you received any diagnoses or test results indicating damage to your heart, eyes, kidneys, or blood vessels directly linked to high blood pressure?\"\n\nI need to:\n1. Make it conversational and friendly\n2. Keep it brief - one question\n3. Not include technical labels or formatting\n4. Adapt the example to sound natural\n\nLet me create a natural, conversational version:\n</think>\n\nBeyond your blood pressure numbers, have you ever been told by a doctor that high blood pressure has caused any damage to your heart, eyes, kidneys, or blood vessels?"
+        },
+        {
+          "turn": 2,
+          "role": "user",
+          "content": "My blood pressure has been around 150 over 95",
+          "latency_s": 75.8
+        },
+        {
+          "turn": 2,
+          "role": "ai",
+          "content": "<think>\nThe guidance is in English, so I need to respond in English.\n\nLooking at the query entity:\n- Name: Evidence of target organ damage (Yes/No)\n- Description: Clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels resulting from chronic high blood pressure. Key determinant for HTN staging.\n- Value: Unknown\n- Hit: 3\n- Status: 0\n\nThe example query gives good language I can adapt:\n\"Your blood pressure levels are currently elevated. To determine the severity of your condition and plan appropriate management, we need to know if high blood pressure has affected other organs. Have you had any recent tests—such as an ECG, echocardiogram, kidney function panel, urinalysis, or eye exam—that indicate damage to your heart, kidneys, eyes, or blood vessels?\"\n\nI need to make this conversational, brief, one question at a time, friendly, and natural. I should focus only on collecting information about target organ damage.\n\nLet me craft a natural, conversational question:\n</think>\n\nYour blood pressure readings are a bit high right now. To help us understand the full picture and determine the best next steps, I'd like to know if there have been any signs of effects on other organs in your body. Have you recently had any tests—like an ECG, heart ultrasound, kidney blood tests, urine tests, or an eye exam—that checked for damage to your heart, kidneys, eyes, or blood vessels?"
+        },
+        {
+          "turn": 3,
+          "role": "user",
+          "content": "I have had hypertension for about 10 years",
+          "latency_s": 154.4
+        },
+        {
+          "turn": 3,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for a patient. Let me analyze what's needed:\n\n1. The guidance is asking about \"Evidence of target organ damage\" - this is about whether the patient has any complications from long-term high blood pressure affecting their heart, eyes, kidneys, or blood vessels.\n\n2. The collected info shows:\n   - Mean systolic BP: 150 mmHg\n   - Mean diastolic BP: 95 mmHg\n   - Duration of Hypertension: 10 years\n\n3. This is hypertension staging information, and they're in the active information collection phase.\n\n4. The example query provides good language to adapt.\n\n5. Requirements say to keep it brief, one question at a time, conversational, no technical labels, etc.\n\n6. The guidance is in English, so I should respond in English.\n\nLet me craft a natural, conversational question:\n</think>\n\nTo help me understand how your blood pressure may be affecting your body, have you experienced any problems with your heart, eyes, kidneys, or blood vessels related to your high blood pressure?"
+        },
+        {
+          "turn": 4,
+          "role": "user",
+          "content": "I take amlodipine 5mg daily",
+          "latency_s": 122.18
+        },
+        {
+          "turn": 4,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for a patient. Let me analyze what's needed:\n\n1. The current phase is \"Information Collection Phase\" for Hypertension Diagnosis\n2. The immediate priority is to collect information about \"Evidence of target organ damage (Yes/No)\"\n3. The example query shows what kind of question to ask - about conditions linked to high blood pressure like left ventricular hypertrophy, chronic kidney disease, diabetic retinopathy, or peripheral artery disease\n\nThe guidance is in English, so I should respond in English.\n\nI need to make this:\n- Conversational and friendly\n- Brief - one question at a time\n- Natural, not like a form\n- Focused specifically on collecting evidence of target organ damage\n\nLet me craft a natural question based on the example provided.\n</think>\n\nTo properly understand how your blood pressure may be affecting your body over time, I'd like to ask: Have you ever been told you have any heart, kidney, or eye problems related to high blood pressure, such as an enlarged heart, kidney disease, vision changes, or circulation issues in your legs?"
+        },
+        {
+          "turn": 5,
+          "role": "user",
+          "content": "Sometimes I feel dizzy in the morning",
+          "latency_s": 241.28
+        },
+        {
+          "turn": 5,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for the patient. Let me analyze what's being asked:\n\n1. The query entity is \"Evidence of target organ damage (Yes/No)\"\n2. The description explains this is about checking for complications in heart, kidneys, eyes, or blood vessels from chronic high blood pressure\n3. There's an example query provided that I should adapt to sound natural\n4. Requirements include:\n   - Make it conversational and friendly\n   - Keep it brief - one question at a time\n   - No technical labels, brackets, or formatting\n   - Respond in the same language as the guidance (the guidance is in English)\n\nThe guidance mentions this is for the information collection phase, and they need to gather data about target organ damage before making conclusions about hypertension staging.\n\nLet me craft a natural, friendly question based on the example but more conversational:\n</think>\n\nAfter 10 years with high blood pressure, it's important for us to check if there's been any impact on your organs. Have you had any recent tests like an eye exam, kidney function test, heart trace (ECG), or other tests that might show if your blood pressure has affected your heart, kidneys, eyes, or blood vessels?"
+        },
+        {
+          "turn": 6,
+          "role": "user",
+          "content": "My father also had high blood pressure",
+          "latency_s": 209.82
+        },
+        {
+          "turn": 6,
+          "role": "ai",
+          "content": "<think>\nLet me analyze what's being asked here:\n\n1. I need to convert structured guidance into a natural, conversational question for a patient\n2. The query entity is about \"Evidence of target organ damage\" - specifically whether there is clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels from chronic high blood pressure\n3. The guidance is in English\n4. I need to follow the example query style but make it more natural and conversational\n5. The example question is: \"To properly stage your hypertension, we need to know if high blood pressure has affected your organs over the last decade. Have you had any recent medical evaluations, such as retinal exams, kidney function tests, cardiac imaging, or vascular studies, that indicated any damage related to your blood pressure?\"\n\nKey requirements:\n- One question at a time\n- Conversational and friendly\n- Brief\n- No technical labels or brackets\n- Should focus on the current collection step (evidence of target organ damage)\n\nI'll adapt the example query to be more natural and conversational while staying focused on the same topic.\n</think>\n\nHi there! I see you've been managing your blood pressure for quite some time now. To get a complete picture of your situation, I need to ask: Have you had any recent tests or check-ups—like eye exams, kidney function tests, heart tests, or blood vessel assessments—that showed whether your high blood pressure has affected any of your organs?"
+        },
+        {
+          "turn": 7,
+          "role": "user",
+          "content": "I smoke about 10 cigarettes a day",
+          "latency_s": 109.65
+        },
+        {
+          "turn": 7,
+          "role": "ai",
+          "content": "<think>\nLet me analyze the task:\n\n1. I need to convert the structured guidance into a natural, conversational question\n2. The query entity is about \"Evidence of target organ damage\" - specifically whether there's clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels\n3. The example query gives me a good template: \"Considering your long-term hypertension and smoking history, have you recently been evaluated for signs of organ damage, such as kidney function tests, eye exams for retinopathy, or heart imaging?\"\n\nKey points:\n- The patient has hypertension for 10 years\n- Current smoker (10 cigarettes/day)\n- Mean BP: 150/95 mmHg (stage 2 hypertension)\n- Morning dizziness symptoms\n- On Amlodipine 5mg daily\n\nI need to ask ONE conversational question focused on evidence of target organ damage. This is critical for hypertension staging.\n\nThe response should be:\n- Conversational and friendly\n- Brief - one question\n- In English (since the guidance is in English)\n- No technical labels or formatting\n\nLet me craft a natural question:\n</think>\n\nGiven that you've had high blood pressure for 10 years now, have you had any recent check-ups to see if it's affecting your organs? Like kidney function tests, an eye exam to check your retina, or any heart tests? This helps us understand your current health status better."
+        },
+        {
+          "turn": 8,
+          "role": "user",
+          "content": "I do not exercise much",
+          "latency_s": 234.78
+        },
+        {
+          "turn": 8,
+          "role": "ai",
+          "content": "<think>\nLet me analyze the guidance:\n\n1. This is a medical assistant for hypertension\n2. The current status is \"Active Information Collection Phase\"\n3. I need to collect information about \"Evidence of target organ damage\"\n4. The guidance is in English\n5. The example query shows me what kind of question to ask\n\nThe query entity I need to collect:\n- Name: Evidence of target organ damage (Yes/No)\n- Description: Clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels resulting from chronic high blood pressure. Key determinant for HTN staging.\n- Confidential level: 0.0 (Unknown)\n- Value: Pending\n- Hit: 15\n- Status: 0\n\nThe example question is asking about medical tests for organ damage (ECG, eye exams, kidney function tests).\n\nI need to:\n1. Make it conversational and friendly\n2. Keep it brief - one question at a time\n3. Not include technical labels, brackets, or formatting\n4. Focus only on collecting this information (not making any conclusions)\n\nThe patient has:\n- High blood pressure (150/95 mmHg)\n- On medication (Amlodipine 5mg daily)\n- Current smoker (10 cigarettes/day)\n- 10 years of hypertension\n- Morning dizziness sometimes\n- Father had hypertension\n- Low/sedentary physical activity\n\nNow I need to ask about evidence of target organ damage. This is about checking whether the high blood pressure has caused any damage to organs like heart, eyes, kidneys, or blood vessels.\n\nI'll adapt the example question to sound natural and conversational.\n</think>\n\nHi! I can see you've been managing your blood pressure for quite some time now with the medication. Since hypertension can sometimes affect different organs in the body over the years, I'd like to ask: have you had any recent medical tests to check if your high blood pressure has caused any damage to your heart, eyes, kidneys, or blood vessels? For example, things like an ECG or heart ultrasound, eye exams, or kidney function tests? If you've had any of these, did they show any signs of problems?"
+        },
+        {
+          "turn": 9,
+          "role": "user",
+          "content": "I sometimes have trouble sleeping",
+          "latency_s": 223.07
+        },
+        {
+          "turn": 9,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for a patient. Let me analyze what's being asked:\n\n1. This is about hypertension diagnosis\n2. The current status is \"Deepening diagnostic evaluation\"\n3. The critical instruction says we should gather more data about Target Organ Damage (TOD) before making final determinations\n4. The query entity is: Evidence of target organ damage (Yes/No)\n\nThe example query provided is: \"Considering your 10-year history and current blood pressure levels, have you had any recent medical evaluations to check for signs of strain on your body's organs? Specifically, have you noticed changes in vision, had blood work to check your kidney function, or undergone cardiac screening like an ECG?\"\n\nNow I need to:\n1. Extract the key question - yes, it's about evidence of target organ damage\n2. Make it conversational and friendly\n3. Keep it brief - one question at a time\n4. No technical labels, brackets, or formatting\n5. Can adapt the example but make it natural\n6. The guidance is in English, so respond in English\n\nThe question should focus on gathering information about whether the patient has any evidence of target organ damage - this includes heart, eyes, kidneys, or vascular health. I should ask about:\n- Cardiac screening (ECG, echocardiogram)\n- Kidney function tests\n- Eye/retinal exams\n- Vascular assessments\n\nLet me create a natural, conversational question:\n</think>\n\nGiven your 10-year history with high blood pressure, have you had any recent tests to check how your heart, kidneys, eyes, or blood vessels are holding up? For example, have you had an ECG, blood work for kidney function, a retinal eye exam, or any heart imaging done?"
+        },
+        {
+          "turn": 10,
+          "role": "user",
+          "content": "No, I do not have diabetes",
+          "latency_s": 99.95
+        },
+        {
+          "turn": 10,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for a patient. Looking at the guidance:\n\n1. This is a hypertension diagnostic assistant\n2. We're in the information collection phase\n3. The specific query entity I need to collect is: \"Evidence of target organ damage (Yes/No)\"\n4. The description explains this is about clinical confirmation of structural or functional impairment in heart, eyes, kidneys, or vessels from chronic high blood pressure\n\nThe example query provided is:\n\"Considering your 10-year history of high blood pressure, have you had any recent tests—like eye exams, urine checks, or heart scans—that showed any signs of damage to your kidneys, heart, eyes, or blood vessels due to the hypertension?\"\n\nI need to make this conversational, brief, one question at a time, and natural. The guidance says to respond in Chinese if the guidance contains Chinese, otherwise respond in the same language as the guidance. The guidance is in English, so I should respond in English.\n\nLet me create a natural, conversational question based on this:\n\nSince the patient has:\n- 10-year history of hypertension\n- Morning dizziness\n- Sleep disturbance\n- Low physical activity\n- Current smoker\n- On antihypertensive medication\n\nThe question should ask about evidence of target organ damage - have they had any tests that showed damage to organs from their high blood pressure.\n</think>\n\nGiven that you've been dealing with high blood pressure for 10 years now, have you had any recent tests—like an eye exam, urine test, or heart check-up—that showed any signs of damage to your organs from the hypertension?"
+        },
+        {
+          "turn": 11,
+          "role": "user",
+          "content": "I had a blood test last month, everything was normal",
+          "latency_s": 120.97
+        },
+        {
+          "turn": 11,
+          "role": "ai",
+          "content": "<think>\nLooking at the guidance, I need to:\n1. Focus on collecting the Serum creatinine level (mg/dL) - this is the [QUERY ENTITY]\n2. Use the example as a reference but make it natural and conversational\n3. Keep it brief - one question at a time\n4. No technical labels or formatting\n5. The guidance is in English, so I respond in English\n\nThe example query says: \"To better assess your kidney health and rule out potential secondary causes for your blood pressure, could you share your most recent serum creatinine level from a blood test? If you don't have the number, let me know if you've had any recent blood work specifically checking kidney function.\"\n\nI need to make this sound natural and conversational while focusing on the kidney function test (serum creatinine).\n\nLet me craft a simple, friendly question:\n</think>\n\nHi! To help get a clearer picture of your kidney function—which is important when we look at high blood pressure—do you know your most recent serum creatinine level from any blood tests? Or have you had any recent blood work that checked how your kidneys are working?"
+        }
+      ]
+    },
+    {
+      "scenario": "essential_htn_2",
+      "description": "Essential hypertension, female, 65, newly diagnosed",
+      "turn_count": 2,
+      "transcript": [
+        {
+          "turn": 1,
+          "role": "user",
+          "content": "My doctor said my blood pressure was high at my last checkup"
+        },
+        {
+          "turn": 1,
+          "role": "ai",
+          "content": "<think>\nThe user wants me to convert the structured guidance into a natural, conversational question for a patient. Let me analyze what's needed:\n\n1. The target is to collect the Diastolic Blood Pressure Reading (mmHg)\n2. The example query shows the format: \"To complete the blood pressure profile, could you please provide the lower number (diastolic reading) from your most recent blood pressure measurement in mmHg?\"\n3. I need to make it conversational, friendly, and natural\n4. Keep it brief - one question at a time\n5. No technical labels or formatting\n6. The guidance is in English, so I respond in English\n\nLet me create a natural, conversational version of asking for the diastolic blood pressure reading.\n</think>\n\nTo complete your blood pressure reading, could you please tell me the lower number (diastolic) from your most recent measurement?"
+        },
+        {
+          "turn": 2,
+          "role": "user",
+          "content": "My blood pressure was 145 over 90 at the clinic",
+          "latency_s": 126.23
+        },
+        {
+          "turn": 2,
+          "role": "ai",
+          "content": "<think>\nLet me analyze the patient information and generate a comprehensive diagnostic report.\n\n## Patient Information:\n- Systolic Blood Pressure: 145 mmHg\n- Diastolic Blood Pressure: 90 mmHg\n\n## Classification:\nAccording to hypertension guidelines (JNC 7, ESC/ESH, and Chinese guidelines):\n- Normal: <120/80 mmHg\n- Prehypertension: 120-139/80-89 mmHg\n- Stage 1 Hypertension: 140-159/90-99 mmHg\n- Stage 2 Hypertension: ≥160/≥100 mmHg\n\nThis patient has:\n- Systolic: 145 mmHg (Stage 1 Hypertension)\n- Diastolic: 90 mmHg (Stage 1 Hypertension)\n\nThis falls into Stage 1 Hypertension (Grade 1 Hypertension in Chinese/ESC classification).\n\n## Key Diagnostic Findings:\nThe report states \"No key diagnostic findings identified.\" This means there are no specific complications, secondary causes, or additional findings beyond the elevated blood pressure readings.\n\n## Risk Assessment:\nSince this is Stage 1 hypertension without other risk factors mentioned, the risk level would be:\n- Low to Medium (depending on other factors not specified)\n\nHowever, since we don't have information about:\n- Age\n- Sex\n- Other cardiovascular risk factors (diabetes, smoking, cholesterol, family history)\n- Target organ damage\n- Cardiovascular disease history\n\nI should note that the risk assessment is limited based on available information.\n\n## Recommendations:\nFor Stage 1 Hypertension, the approach typically includes:\n1. Lifestyle modifications first (especially if no high-risk features)\n2. Consider medication if BP remains elevated or if cardiovascular risk is high\n\nSince no specific high-risk features are mentioned in the Key Diagnostic Findings, I'll recommend lifestyle modifications first with a follow-up to reassess.\n\n\nI'll translate this into a bilingual medical document format, preparing a comprehensive report that captures the key clinical details in both Chinese and English medical documentation standards.\n</think>\n\n# 高血压诊断报告 / Hypertension Diagnostic Report\n\n## 概要 / Summary\n\n该患者血压测量值为145/90 mmHg，属于1级高血压（Stage 1 Hypertension）。根据诊室血压测量结果，患者需要立即进行生活方式干预，并在一段时间内重复测量以确认诊断。/ The patient presents with blood pressure readings of 145/90 mmHg, classified as Stage 1 Hypertension. Based on office blood pressure measurements, the patient requires immediate lifestyle intervention and repeat measurements to confirm the diagnosis.\n\n## 主要发现 / Key Findings\n\n- **血压读数 / Blood Pressure Reading**: 145/90 mmHg (诊室测量 / Office measurement)\n- **高血压分级 / Hypertension Classification**: 1级高血压 / Stage 1 Hypertension (JNC 7 / Chinese Guidelines)\n- **症状 / Symptoms**: 未提供具体症状信息 / No specific symptoms reported\n- **风险因素 / Risk Factors**: 未提供详细风险因素信息 / No detailed risk factor information provided\n- **既往史 / Medical History**: 未提供相关既往史 / No relevant medical history provided\n\n## 关键诊断发现 / Key Diagnostic Findings\n\n**无关键诊断发现 / No Key Diagnostic Findings Identified**\n\n本报告未发现任何继发性高血压的明确指征、心血管疾病、靶器官损害或其他并发症的证据。然而，这并不意味着可以忽视高血压的诊断，因为：\n/ No clear evidence of secondary hypertension, cardiovascular disease, target organ damage, or other complications was identified in this report. However, this does not mean the hypertension diagnosis should be overlooked, because:\n\n1. 血压水平145/90 mmHg已达到高血压诊断标准\n   / The blood pressure level of 145/90 mmHg meets the diagnostic criteria for hypertension\n\n2. 需要多次测量确认血压的持续性\n   / Repeat measurements are needed to confirm the persistence of elevated blood pressure\n\n3. 需进一步评估心血管风险\n   / Further cardiovascular risk assessment is warranted\n\n## 诊断建议 / Recommendations\n\n### 生活方式建议 / Lifestyle Modifications\n\n- **饮食调整 / Dietary Adjustments**: 采用DASH饮食模式，减少钠盐摄入（每日<5克），增加钾离子摄入，多食用新鲜蔬菜水果\n  / Adopt DASH dietary pattern, reduce sodium intake (<5g daily), increase potassium intake, consume more fresh vegetables and fruits\n\n- **体重管理 / Weight Management**: 维持健康体重，BMI控制在18.5-24.9范围内\n  / Maintain healthy body weight, keep BMI between 18.5-24.9\n\n- **运动建议 / Exercise Recommendations**: 每周进行至少150分钟中等强度有氧运动（如快走、游泳、骑自行车）\n  / Engage in at least 150 minutes of moderate-intensity aerobic exercise weekly (walking, swimming, cycling)\n\n- **限制饮酒 / Alcohol Limitation**: 男性每日饮酒不超过25克纯酒精，女性不超过15克\n  / Limit daily alcohol consumption to ≤25g for men and ≤15g for women\n\n- **戒烟 / Smoking Cessation**: 完全戒烟，避免二手烟暴露\n  / Complete smoking cessation, avoid secondhand smoke exposure\n\n- **压力管理 / Stress Management**: 采用放松技巧，如冥想、深呼吸练习、瑜伽等\n  / Employ relaxation techniques such as meditation, deep breathing exercises, yoga\n\n### 药物建议 / Medication Suggestions\n\n鉴于1级高血压且无关键诊断发现，建议首先进行3-6个月的生活方式干预。若血压未能控制在目标范围（<140/90 mmHg），则考虑启动药物治疗。/ Given Stage 1 hypertension with no key diagnostic findings, 3-6 months of lifestyle intervention is recommended first. If blood pressure remains above target (<140/90 mmHg), pharmacological treatment should be considered.\n\n**常用一线药物选择 / First-line Medication Options**:\n- 血管紧张素转换酶抑制剂（ACEI）/ ACE Inhibitors\n- 血管紧张素II受体拮抗剂（ARB）/ ARBs\n- 钙通道阻滞剂（CCB）/ Calcium Channel Blockers\n- 利尿剂（优先选择噻嗪类）/ Diuretics (thiazide-type preferred)\n\n具体用药需根据患者个体情况（包括年龄、合并症、耐受性等）由医生决定。/ Specific medication selection should be determined by a physician based on individual patient factors including age, comorbidities, and tolerance.\n\n### 监测建议 / Monitoring\n\n- **家庭血压监测 / Home Blood Pressure Monitoring**: 建议患者在家中定期测量血压，早晚各一次，记录测量结果\n  / Measure blood pressure regularly at home, twice daily (morning and evening), and keep a log\n\n- **诊室随访 / Office Follow-up**: 生活方式干预3个月后复查血压，若血压仍≥140/90 mmHg则需重新评估治疗方案\n  / Re-evaluate blood pressure after 3 months of lifestyle intervention; reassess treatment if BP remains ≥140/90 mmHg\n\n- **排除白大衣高血压 / Rule Out White-Coat Hypertension**: 建议进行24小时动态血压监测（ABPM）以确认诊断\n  / 24-hour Ambulatory Blood Pressure Monitoring (ABPM) is recommended to confirm diagnosis and rule out white-coat hypertension\n\n## 随访计划 / Follow-up Plan\n\n| 时间点 / Timepoint | 内容 / Content |\n|---|---|\n| 1个月 / 1 month | 评估生活方式执行情况，检查血压趋势 / Assess lifestyle compliance, review BP trends |\n| 3个月 / 3 months | 复查血压，若≥140/90 mmHg考虑药物治疗 / Reassess BP; consider medications if ≥140/90 mmHg |\n| 6个月 / 6 months | 全面评估血压控制情况及心血管风险 / Comprehensive assessment of BP control and CV risk |\n| 以后 / Thereafter | 每6-12个月随访，根据血压控制情况调整 / Follow-up every 6-12 months, adjust as needed |\n\n**监测项目 / Monitoring Items**:\n- 诊室血压 / Office blood pressure\n- 家庭自测血压 / Home BP monitoring\n- 血脂谱（如果未检测）/ Lipid profile (if not done)\n- 血糖 / Blood glucose\n- 肾功能（肌酐、尿蛋白）/ Renal function (creatinine, urine protein)\n- 心电图 / ECG\n\n## 风险评估 / Risk Assessment\n\n**风险等级 / Risk Level**: 中低危 / Medium-Low Risk\n\n**评估说明 / Assessment Notes**:\n基于目前有限的临床信息，该患者属于中低危人群。但需注意：\n/ Based on limited clinical information available, the patient falls into medium-low risk category. However, please note:\n\n1. 1级高血压患者若合并其他危险因素（糖尿病、吸烟、高血脂、肥胖等），风险等级将显著升高\n   / Stage 1 hypertension patients with additional risk factors (diabetes, smoking, dyslipidemia, obesity) have significantly higher risk\n\n2. 建议完善心血管风险评估\n   / Complete cardiovascular risk assessment is recommended\n\n3. 早发现、早干预可显著改善预后\n   / Early detection and intervention can significantly improve outcomes\n\n## 备注 / Additional Notes\n\n1. 本诊断基于单次诊室血压测量结果，建议多次测量确认诊断\n   / This diagnosis is based on single office BP measurement; repeat measurements are recommended to confirm\n\n2. 需排除测量误差及白大衣高血压\n   / Measurement error and white-coat hypertension should be excluded\n\n3. 建议完善病史采集及全面体检以完善风险评估\n   / Comprehensive history and physical examination are recommended for complete risk assessment\n\n4. 本报告仅供参考，实际治疗方案应由主管医生根据具体情况制定\n   / This report is for reference only; actual treatment should be determined by the attending physician based on specific conditions\n\n---\n\n---MEDICATIONS---\n<medications>\n  <medication>\n    <drug_name>苯磺酸氨氯地平片</drug_name>\n    <generic_name>Amlodipine Besylate Tablets</generic_name>\n    <dose>5</dose>\n    <dose_unit>mg</dose_unit>\n    <route>口服</route>\n    <frequency>一天一次</frequency>\n    <duration_days>30</duration_days>\n    <instructions>每日一次，空腹或饭后服用均可；用药期间避免突然体位变化以防体位性低血压；如出现头痛、脚踝水肿、面色潮红等不良反应请及时就医。</instructions>\n  </medication>\n</medications>"
+        }
+      ]
+    }
+  ]
+}

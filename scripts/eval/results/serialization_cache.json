@@ -1,0 +1,238 @@
+{
+  "experiment": "serialization_cache",
+  "timestamp": "2026-04-14T02:27:30",
+  "graph_sizes": [
+    10,
+    25,
+    50,
+    100
+  ],
+  "concurrency_levels": [
+    5,
+    10,
+    20
+  ],
+  "trials_per_size": 5,
+  "trials": [
+    {
+      "size": 10,
+      "trial": 0,
+      "serialize_ms": 1.42,
+      "deserialize_ms": 2.93,
+      "json_size_kb": 9.29,
+      "node_count_verified": 10
+    },
+    {
+      "size": 10,
+      "trial": 1,
+      "serialize_ms": 0.4,
+      "deserialize_ms": 1.08,
+      "json_size_kb": 9.14,
+      "node_count_verified": 10
+    },
+    {
+      "size": 10,
+      "trial": 2,
+      "serialize_ms": 0.6,
+      "deserialize_ms": 1.13,
+      "json_size_kb": 9.6,
+      "node_count_verified": 10
+    },
+    {
+      "size": 10,
+      "trial": 3,
+      "serialize_ms": 0.33,
+      "deserialize_ms": 1.05,
+      "json_size_kb": 9.6,
+      "node_count_verified": 10
+    },
+    {
+      "size": 10,
+      "trial": 4,
+      "serialize_ms": 0.46,
+      "deserialize_ms": 1.06,
+      "json_size_kb": 9.22,
+      "node_count_verified": 10
+    },
+    {
+      "size": 25,
+      "trial": 0,
+      "serialize_ms": 1.02,
+      "deserialize_ms": 2.22,
+      "json_size_kb": 24.45,
+      "node_count_verified": 25
+    },
+    {
+      "size": 25,
+      "trial": 1,
+      "serialize_ms": 1.25,
+      "deserialize_ms": 2.01,
+      "json_size_kb": 24.67,
+      "node_count_verified": 25
+    },
+    {
+      "size": 25,
+      "trial": 2,
+      "serialize_ms": 0.81,
+      "deserialize_ms": 2.13,
+      "json_size_kb": 24.75,
+      "node_count_verified": 25
+    },
+    {
+      "size": 25,
+      "trial": 3,
+      "serialize_ms": 0.79,
+      "deserialize_ms": 1.49,
+      "json_size_kb": 22.96,
+      "node_count_verified": 25
+    },
+    {
+      "size": 25,
+      "trial": 4,
+      "serialize_ms": 0.63,
+      "deserialize_ms": 1.61,
+      "json_size_kb": 24.76,
+      "node_count_verified": 25
+    },
+    {
+      "size": 50,
+      "trial": 0,
+      "serialize_ms": 1.89,
+      "deserialize_ms": 2.31,
+      "json_size_kb": 48.08,
+      "node_count_verified": 50
+    },
+    {
+      "size": 50,
+      "trial": 1,
+      "serialize_ms": 1.38,
+      "deserialize_ms": 2.33,
+      "json_size_kb": 48.25,
+      "node_count_verified": 50
+    },
+    {
+      "size": 50,
+      "trial": 2,
+      "serialize_ms": 1.26,
+      "deserialize_ms": 2.58,
+      "json_size_kb": 48.71,
+      "node_count_verified": 50
+    },
+    {
+      "size": 50,
+      "trial": 3,
+      "serialize_ms": 2.18,
+      "deserialize_ms": 2.98,
+      "json_size_kb": 50.17,
+      "node_count_verified": 50
+    },
+    {
+      "size": 50,
+      "trial": 4,
+      "serialize_ms": 1.26,
+      "deserialize_ms": 2.74,
+      "json_size_kb": 49.57,
+      "node_count_verified": 50
+    },
+    {
+      "size": 100,
+      "trial": 0,
+      "serialize_ms": 4.44,
+      "deserialize_ms": 4.1,
+      "json_size_kb": 96.2,
+      "node_count_verified": 100
+    },
+    {
+      "size": 100,
+      "trial": 1,
+      "serialize_ms": 3.03,
+      "deserialize_ms": 4.35,
+      "json_size_kb": 96.89,
+      "node_count_verified": 100
+    },
+    {
+      "size": 100,
+      "trial": 2,
+      "serialize_ms": 2.21,
+      "deserialize_ms": 4.13,
+      "json_size_kb": 99.14,
+      "node_count_verified": 100
+    },
+    {
+      "size": 100,
+      "trial": 3,
+      "serialize_ms": 2.59,
+      "deserialize_ms": 3.49,
+      "json_size_kb": 95.33,
+      "node_count_verified": 100
+    },
+    {
+      "size": 100,
+      "trial": 4,
+      "serialize_ms": 2.28,
+      "deserialize_ms": 4.25,
+      "json_size_kb": 100.39,
+      "node_count_verified": 100
+    }
+  ],
+  "summary": {
+    "10": {
+      "serialize_ms_mean": 0.6,
+      "serialize_ms_std": 0.4,
+      "deserialize_ms_mean": 1.4,
+      "deserialize_ms_std": 0.8,
+      "json_size_kb_mean": 9.4,
+      "json_size_kb_std": 0.2
+    },
+    "25": {
+      "serialize_ms_mean": 0.9,
+      "serialize_ms_std": 0.2,
+      "deserialize_ms_mean": 1.9,
+      "deserialize_ms_std": 0.3,
+      "json_size_kb_mean": 24.3,
+      "json_size_kb_std": 0.8
+    },
+    "50": {
+      "serialize_ms_mean": 1.6,
+      "serialize_ms_std": 0.4,
+      "deserialize_ms_mean": 2.6,
+      "deserialize_ms_std": 0.3,
+      "json_size_kb_mean": 49.0,
+      "json_size_kb_std": 0.9
+    },
+    "100": {
+      "serialize_ms_mean": 2.9,
+      "serialize_ms_std": 0.9,
+      "deserialize_ms_mean": 4.1,
+      "deserialize_ms_std": 0.3,
+      "json_size_kb_mean": 97.6,
+      "json_size_kb_std": 2.1
+    }
+  },
+  "cache_simulation": [
+    {
+      "concurrency": 5,
+      "cache_size": 100,
+      "total_accesses": 100,
+      "hits": 77,
+      "misses": 23,
+      "hit_rate_pct": 77.0
+    },
+    {
+      "concurrency": 10,
+      "cache_size": 100,
+      "total_accesses": 100,
+      "hits": 76,
+      "misses": 24,
+      "hit_rate_pct": 76.0
+    },
+    {
+      "concurrency": 20,
+      "cache_size": 100,
+      "total_accesses": 100,
+      "hits": 80,
+      "misses": 20,
+      "hit_rate_pct": 80.0
+    }
+  ]
+}

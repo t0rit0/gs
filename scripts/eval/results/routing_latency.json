@@ -1,0 +1,232 @@
+{
+  "experiment": "routing_latency",
+  "timestamp": "2026-04-14T06:49:35",
+  "graph_sizes": [
+    10,
+    15,
+    20,
+    30,
+    50
+  ],
+  "trials_per_size": 5,
+  "trials": [
+    {
+      "max_nodes_target": 10,
+      "trial": 0,
+      "conditional_startup_s": 180.685,
+      "sequential_startup_s": 464.234,
+      "speedup": 2.57,
+      "turn_latencies_s": [
+        108.423
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 10,
+      "trial": 1,
+      "conditional_startup_s": 219.53,
+      "sequential_startup_s": 347.671,
+      "speedup": 1.58,
+      "turn_latencies_s": [
+        69.105,
+        148.715,
+        93.81
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 10,
+      "trial": 2,
+      "conditional_startup_s": 160.797,
+      "sequential_startup_s": 403.946,
+      "speedup": 2.51,
+      "turn_latencies_s": [
+        296.428
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 20,
+      "trial": 4,
+      "conditional_startup_s": 189.618,
+      "sequential_startup_s": 366.024,
+      "speedup": 1.93,
+      "turn_latencies_s": [
+        377.892
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 30,
+      "trial": 0,
+      "conditional_startup_s": 174.603,
+      "sequential_startup_s": 414.153,
+      "speedup": 2.37,
+      "turn_latencies_s": [
+        196.403
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 30,
+      "trial": 1,
+      "conditional_startup_s": 138.327,
+      "sequential_startup_s": 388.314,
+      "speedup": 2.81,
+      "turn_latencies_s": [
+        80.653,
+        231.847,
+        72.428
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 30,
+      "trial": 2,
+      "conditional_startup_s": 169.857,
+      "sequential_startup_s": 360.251,
+      "speedup": 2.12,
+      "turn_latencies_s": [
+        101.603,
+        171.209,
+        82.976
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 30,
+      "trial": 3,
+      "conditional_startup_s": 160.644,
+      "sequential_startup_s": 333.767,
+      "speedup": 2.08,
+      "turn_latencies_s": [
+        88.079
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 30,
+      "trial": 4,
+      "conditional_startup_s": 189.756,
+      "sequential_startup_s": 372.862,
+      "speedup": 1.96,
+      "turn_latencies_s": [
+        358.193,
+        171.952,
+        216.506
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 50,
+      "trial": 0,
+      "conditional_startup_s": 171.288,
+      "sequential_startup_s": 395.501,
+      "speedup": 2.31,
+      "turn_latencies_s": [
+        376.595,
+        139.674,
+        75.376
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 50,
+      "trial": 1,
+      "conditional_startup_s": 205.715,
+      "sequential_startup_s": 458.177,
+      "speedup": 2.23,
+      "turn_latencies_s": [
+        400.946,
+        217.73,
+        63.299
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 50,
+      "trial": 2,
+      "conditional_startup_s": 209.303,
+      "sequential_startup_s": 403.246,
+      "speedup": 1.93,
+      "turn_latencies_s": [
+        206.893,
+        154.583,
+        489.825
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 50,
+      "trial": 3,
+      "conditional_startup_s": 179.926,
+      "sequential_startup_s": 382.484,
+      "speedup": 2.13,
+      "turn_latencies_s": [
+        79.12,
+        140.949,
+        145.521
+      ],
+      "accomplish": false
+    },
+    {
+      "max_nodes_target": 50,
+      "trial": 4,
+      "conditional_startup_s": 182.742,
+      "sequential_startup_s": 446.914,
+      "speedup": 2.45,
+      "turn_latencies_s": [
+        159.299,
+        218.75,
+        74.857
+      ],
+      "accomplish": false
+    }
+  ],
+  "summary": {
+    "10": {
+      "conditional_mean": 187.0,
+      "conditional_std": 29.87,
+      "sequential_mean": 405.28,
+      "sequential_std": 58.29,
+      "speedup_mean": 2.22,
+      "per_turn_latency_s": {
+        "mean": 143.3,
+        "std": 90.34
+      }
+    },
+    "20": {
+      "conditional_mean": 189.62,
+      "conditional_std": 0.0,
+      "sequential_mean": 366.02,
+      "sequential_std": 0.0,
+      "speedup_mean": 1.93,
+      "per_turn_latency_s": {
+        "mean": 377.89,
+        "std": 0.0
+      }
+    },
+    "30": {
+      "conditional_mean": 166.64,
+      "conditional_std": 19.01,
+      "sequential_mean": 373.87,
+      "sequential_std": 30.11,
+      "speedup_mean": 2.27,
+      "per_turn_latency_s": {
+        "mean": 161.08,
+        "std": 88.15
+      }
+    },
+    "50": {
+      "conditional_mean": 189.79,
+      "conditional_std": 16.76,
+      "sequential_mean": 417.26,
+      "sequential_std": 33.29,
+      "speedup_mean": 2.21,
+      "per_turn_latency_s": {
+        "mean": 196.23,
+        "std": 129.39
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "experiment": "ablation",
+  "timestamp": "2026-04-14T08:04:13",
+  "configurations": [
+    "full",
+    "no_routing",
+    "no_presets",
+    "no_cache"
+  ],
+  "trials_per_config": 5,
+  "trials": [
+    {
+      "startup_time_s": 191.747,
+      "configuration": "full",
+      "trial": 0
+    },
+    {
+      "startup_time_s": 189.267,
+      "configuration": "full",
+      "trial": 1
+    },
+    {
+      "startup_time_s": 295.988,
+      "configuration": "full",
+      "trial": 2
+    },
+    {
+      "startup_time_s": 179.829,
+      "configuration": "full",
+      "trial": 3
+    },
+    {
+      "startup_time_s": 215.278,
+      "configuration": "full",
+      "trial": 4
+    },
+    {
+      "startup_time_s": 328.542,
+      "configuration": "no_routing",
+      "trial": 0
+    },
+    {
+      "startup_time_s": 335.068,
+      "configuration": "no_routing",
+      "trial": 1
+    },
+    {
+      "startup_time_s": 295.263,
+      "configuration": "no_routing",
+      "trial": 2
+    },
+    {
+      "startup_time_s": 357.537,
+      "configuration": "no_routing",
+      "trial": 3
+    },
+    {
+      "startup_time_s": 377.913,
+      "configuration": "no_routing",
+      "trial": 4
+    },
+    {
+      "startup_time_s": 147.01,
+      "node_count": 15,
+      "configuration": "no_presets",
+      "trial": 0
+    },
+    {
+      "startup_time_s": 239.833,
+      "node_count": 30,
+      "configuration": "no_presets",
+      "trial": 1
+    },
+    {
+      "startup_time_s": 176.966,
+      "node_count": 15,
+      "configuration": "no_presets",
+      "trial": 2
+    },
+    {
+      "startup_time_s": 248.33,
+      "node_count": 30,
+      "configuration": "no_presets",
+      "trial": 3
+    },
+    {
+      "startup_time_s": 145.221,
+      "node_count": 15,
+      "configuration": "no_presets",
+      "trial": 4
+    },
+    {
+      "startup_time_s": 149.768,
+      "node_count": 15,
+      "configuration": "no_cache",
+      "trial": 0
+    },
+    {
+      "startup_time_s": 138.831,
+      "node_count": 15,
+      "configuration": "no_cache",
+      "trial": 1
+    },
+    {
+      "startup_time_s": 152.296,
+      "node_count": 15,
+      "configuration": "no_cache",
+      "trial": 2
+    },
+    {
+      "startup_time_s": 126.345,
+      "node_count": 15,
+      "configuration": "no_cache",
+      "trial": 3
+    },
+    {
+      "startup_time_s": 144.095,
+      "node_count": 15,
+      "configuration": "no_cache",
+      "trial": 4
+    }
+  ],
+  "summary": {
+    "full": {
+      "mean": 214.42,
+      "std": 47.43
+    },
+    "no_routing": {
+      "mean": 338.86,
+      "std": 31.21
+    },
+    "no_presets": {
+      "mean": 191.47,
+      "std": 49.74
+    },
+    "no_cache": {
+      "mean": 142.27,
+      "std": 10.31
+    }
+  }
+}

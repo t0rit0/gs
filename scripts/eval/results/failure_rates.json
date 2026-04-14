@@ -1,0 +1,226 @@
+{
+  "experiment": "failure_rates",
+  "timestamp": "2026-04-14T08:50:46",
+  "retry_rates": {
+    "error": "HTTPConnectionPool(host='localhost', port=8000): Read timed out. (read timeout=30)"
+  },
+  "cache_miss_rates": [
+    {
+      "cache_size": 5,
+      "accesses": 10,
+      "hits": 0,
+      "misses": 10,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 5,
+      "accesses": 50,
+      "hits": 0,
+      "misses": 50,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 5,
+      "accesses": 100,
+      "hits": 0,
+      "misses": 100,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 5,
+      "accesses": 200,
+      "hits": 0,
+      "misses": 200,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 10,
+      "accesses": 10,
+      "hits": 0,
+      "misses": 10,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 10,
+      "accesses": 50,
+      "hits": 0,
+      "misses": 50,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 10,
+      "accesses": 100,
+      "hits": 0,
+      "misses": 100,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 10,
+      "accesses": 200,
+      "hits": 0,
+      "misses": 200,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 20,
+      "accesses": 10,
+      "hits": 0,
+      "misses": 10,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 20,
+      "accesses": 50,
+      "hits": 0,
+      "misses": 50,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 20,
+      "accesses": 100,
+      "hits": 0,
+      "misses": 100,
+      "hit_rate_pct": 0.0
+    },
+    {
+      "cache_size": 20,
+      "accesses": 200,
+      "hits": 0,
+      "misses": 200,
+      "hit_rate_pct": 0.0
+    }
+  ],
+  "serialization_failures": {
+    "total_attempts": 25,
+    "successes": 25,
+    "failures": 0,
+    "failure_rate_pct": 0.0,
+    "details": [
+      {
+        "size": 10,
+        "trial": 0,
+        "status": "success"
+      },
+      {
+        "size": 10,
+        "trial": 1,
+        "status": "success"
+      },
+      {
+        "size": 10,
+        "trial": 2,
+        "status": "success"
+      },
+      {
+        "size": 10,
+        "trial": 3,
+        "status": "success"
+      },
+      {
+        "size": 10,
+        "trial": 4,
+        "status": "success"
+      },
+      {
+        "size": 25,
+        "trial": 0,
+        "status": "success"
+      },
+      {
+        "size": 25,
+        "trial": 1,
+        "status": "success"
+      },
+      {
+        "size": 25,
+        "trial": 2,
+        "status": "success"
+      },
+      {
+        "size": 25,
+        "trial": 3,
+        "status": "success"
+      },
+      {
+        "size": 25,
+        "trial": 4,
+        "status": "success"
+      },
+      {
+        "size": 50,
+        "trial": 0,
+        "status": "success"
+      },
+      {
+        "size": 50,
+        "trial": 1,
+        "status": "success"
+      },
+      {
+        "size": 50,
+        "trial": 2,
+        "status": "success"
+      },
+      {
+        "size": 50,
+        "trial": 3,
+        "status": "success"
+      },
+      {
+        "size": 50,
+        "trial": 4,
+        "status": "success"
+      },
+      {
+        "size": 100,
+        "trial": 0,
+        "status": "success"
+      },
+      {
+        "size": 100,
+        "trial": 1,
+        "status": "success"
+      },
+      {
+        "size": 100,
+        "trial": 2,
+        "status": "success"
+      },
+      {
+        "size": 100,
+        "trial": 3,
+        "status": "success"
+      },
+      {
+        "size": 100,
+        "trial": 4,
+        "status": "success"
+      },
+      {
+        "size": 200,
+        "trial": 0,
+        "status": "success"
+      },
+      {
+        "size": 200,
+        "trial": 1,
+        "status": "success"
+      },
+      {
+        "size": 200,
+        "trial": 2,
+        "status": "success"
+      },
+      {
+        "size": 200,
+        "trial": 3,
+        "status": "success"
+      },
+      {
+        "size": 200,
+        "trial": 4,
+        "status": "success"
+      }
+    ]
+  }
+}
